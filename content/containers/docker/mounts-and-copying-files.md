@@ -12,7 +12,7 @@ Use a **bind mount** when a container should use files from your existing filesy
 
 **Documentation baseline:** checked on November 5, 2026 against Docker's current storage, bind-mount, volume, and `docker container cp` documentation. Commands below use a macOS/Linux shell and Linux containers, with a local Docker Engine or Docker Desktop. Docker Desktop handles sharing host files into its Linux VM.
 
-## What Is Mounting?
+## How Mounts Work
 
 A mount makes another filesystem location visible at a path inside a container. The application opens that container path using ordinary file operations; it does not need a special Docker file-reading API.
 
@@ -26,7 +26,7 @@ With a bind mount, these are two views of the same underlying files, not two cop
 
 Mounts are part of the container's runtime configuration, not part of its image. A mount neither rebuilds the image nor permanently adds its source files to it.
 
-## Which Mechanism Should I Use?
+## Storage Options Compared
 
 | Mechanism | Where the data lives | Good use case | Persistence |
 | --- | --- | --- | --- |
@@ -37,10 +37,11 @@ Mounts are part of the container's runtime configuration, not part of its image.
 | `docker cp` | A new copy at the destination. | Importing one file or exporting a diagnostic/report. | Depends on the destination; no ongoing synchronization. |
 | Dockerfile `COPY` | Files baked into an image at build time. | Application code and fixed runtime assets. | Part of the built image. |
 
-There is no Dockerfile `CP` instruction. `COPY`, `RUN cp`, and `docker cp` are different operations. See [Dockerfiles, Permissions, and Multi-Stage Builds](dockerfiles-and-multi-stage-builds.md) for build-time copying.
+There is no Dockerfile `CP` instruction. `COPY`, `RUN cp`, and `docker cp` are different operations. See [Dockerfiles and Image Builds](dockerfiles-and-multi-stage-builds.md) for build-time copying.
 
-## Walkthrough: Read Host Files and Write Results Back
+## Bind Mounts
 
+This walkthrough reads a host file inside a container and writes a result back to the host.
 Run the examples from a scratch working directory, not a directory containing production data. They create a directory named `mount-demo`. The `alpine:3` helper image contains the small shell utilities used here; its tag follows Alpine's 3.x line rather than pinning immutable content.
 
 ### 1. Prepare Host Files
@@ -73,7 +74,7 @@ It prints `Generated inside the container`. **No `docker cp` is needed to retrie
 
 `--user` uses your numeric UID/GID to help avoid root-owned output, especially on native Linux. This helper needs no account entry or home directory. Applications with different identity requirements may need a different approach, and Docker Desktop sharing is not identical to native Linux UID mapping.
 
-### Read the Mount Syntax
+### Mount Syntax: --mount and -v
 
 ```text
 --mount "type=bind,source=HOST_PATH,target=CONTAINER_PATH,readonly"
@@ -96,7 +97,7 @@ docker run --rm \
 
 Prefer explicit `--mount` when teaching or diagnosing mounts. With `-v`, a missing host source is normally created as a **directory**, even if you intended a file. By default, `--mount type=bind` fails instead. Current Docker also supports the explicit `bind-create-src` option, but failing on a typo is often safer.
 
-## Mount One File Instead of a Whole Directory
+### Mounting a Single File
 
 The host file must exist, and its type must match the intended mount:
 
@@ -120,7 +121,7 @@ docker run --rm \
 
 This example assumes the local `config` directory exists, contains compatible application configuration, and the image has already been built. Mounting a directory makes its files available; the environment setting tells this particular application where to look. It does not configure every application automatically. Supply the actual service's required databases and other dependencies separately.
 
-## Mounts Hide Existing Files at the Target
+### Mounting Over Existing Files
 
 If the image already contains `/app/app.jar`, mounting a host directory over `/app` hides that image content. An empty host directory can therefore make the application appear to have vanished. The original image is not modified; recreate the container without that mount to see its original files again.
 
@@ -128,7 +129,7 @@ Mount narrow paths such as `/config`, `/input`, or `/output` instead of covering
 
 Mounts normally must be selected when creating the container. `docker start` and `docker restart` do not add a new mount to an existing container. Recreate it with the required mount configuration; an ad hoc privileged `mount` inside the container is not the normal solution.
 
-## Permissions: Why Can the Container Not Read or Write?
+## Permissions
 
 For Linux containers, access depends on the process UID/GID, file ownership, permission bits, directory traversal permission, and any additional security policies. Dockerfile `USER` and `docker run --user` select an identity; they do not automatically change host ownership or grant access.
 
@@ -140,7 +141,7 @@ For Linux containers, access depends on the process UID/GID, file ownership, per
 
 Only mount the files a workload needs. Do not mount your whole home directory, SSH credentials, or Docker socket as a convenience. Read-only access still lets the process read and potentially disclose secrets. A writable mount permits host-file changes, including deletion, within the accessible tree.
 
-## Named Volumes: Persistent Data Managed by Docker
+## Named Volumes
 
 A named volume is useful when your goal is persistent application data, not browsing a particular host folder. For a small non-root demonstration, use a fresh volume named `mount-demo-data`:
 
@@ -176,7 +177,7 @@ docker volume rm mount-demo-data
 
 Do not use broad volume pruning as a substitute for deciding which data is safe to delete. Databases need application-consistent backup tools or coordinated snapshots; casually copying live database files is not a reliable backup.
 
-## Copy Files Into and Out of a Container
+## Copying Files With docker cp
 
 Use a container's **name or ID**, not its image reference:
 
@@ -187,7 +188,7 @@ container -> host: docker cp CONTAINER:/source LOCAL_PATH
 
 `docker cp` supports running and stopped containers, including a created container that has never been started. It does not require opening an interactive shell. Local paths are resolved on the **CLI machine**, which is an important difference from bind mounts against a remote daemon.
 
-### A Round Trip Without Starting the Application
+### Copying In and Out
 
 The following uses the host input file created earlier. The container name `copy-demo` must be unused:
 
@@ -230,7 +231,7 @@ docker cp ./mount-demo/input/. copy-demo:/tmp/input/
 
 These commands copy or merge files; they are not a mirror operation that deletes unrelated destination files. Existing destination files with matching names can be overwritten, so check the path before copying.
 
-### Destination Rules That Matter
+### Destination Rules
 
 | Situation | Result |
 | --- | --- |
@@ -263,7 +264,7 @@ docker rm copy-demo
 
 Any files only in that container's writable layer disappear with it. Export them first. If you had used `docker run --rm`, an exited container might already be gone before you could copy from it.
 
-## Diagnose Mount Problems
+## Troubleshooting Mounts
 
 For an existing container, inspect what Docker actually mounted:
 
@@ -302,7 +303,7 @@ A named volume survives container removal, but it does not protect against accid
 
 For databases, use the database's supported backup tooling or a coordinated, application-consistent snapshot. Copying a live database directory with `docker cp` or archiving a live volume is not automatically a valid backup.
 
-For the PostgreSQL service in the [Compose lab](compose.md), a logical backup can be taken from its project directory with:
+For the PostgreSQL service in the [Compose example](compose.md), a logical backup can be taken from its project directory with:
 
 ```sh
 docker compose exec -T db pg_dump -U app -d app_dev --format=custom > app_dev.dump
@@ -312,11 +313,11 @@ Check the command's exit status and protect the dump as sensitive data. Test a r
 
 A database major-version upgrade may require a logical dump/restore or a supported in-place upgrade procedure. Reusing an old data volume with an incompatible new database image can fail or damage the upgrade process. Check the image's documented storage paths and the database's compatibility requirements first.
 
-## Bottom Line
+## Summary
 
 To make a container use your files, bind-mount the smallest necessary host path at the application path, read-only unless writes are required. To keep Docker-managed state, use a named volume with deliberate ownership and backups. To move files once, use `docker cp` in either direction and check destination semantics, ownership, and container lifetime.
 
-For broader runtime flags and lifecycle behavior, see [Building, Tagging, and Running Images](build-tag-and-run.md).
+For broader runtime flags and lifecycle behavior, see [Docker Images and Containers](build-tag-and-run.md).
 
 ## Official References
 

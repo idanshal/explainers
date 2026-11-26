@@ -10,7 +10,7 @@ Docker runs application processes in containers created from images. Failures ca
 
 Documentation checked: 2026-11-15. Commands assume Linux containers; substitute your actual container or Compose service names.
 
-## The First Five Checks
+## First Checks
 
 ```sh
 docker context show
@@ -24,7 +24,7 @@ docker inspect --format '{{json .State}}' orders-api
 
 Container logs show standard output and standard error as available through the configured logging driver; they do not automatically include arbitrary application log files. Log rotation and retention need explicit consideration for long-running services. Inspect output and logs can contain credentials or personal data; redact them before sharing.
 
-## Match the Symptom to the Layer
+## Common Symptoms and Causes
 
 | Symptom | Check first | Typical cause or next step |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Container logs show standard output and standard error as available through the 
 | `exec format error` | Image architecture and executable format | Platform mismatch, unsupported emulation, or an invalid script interpreter/line ending |
 | `curl` or `sh` is missing | Runtime image contents | Minimal images deliberately omit tools; use a suitable diagnostic environment |
 
-## Inspect Without Changing State
+## Inspecting Containers
 
 ```sh
 docker inspect --format '{{.Config.Image}}' orders-api
@@ -64,7 +64,7 @@ docker inspect --format '{{json .State.Health}}' orders-api
 
 A running process, an open port, and an application ready to handle real requests are different states. A plain Docker restart policy reacts to process exit, not an `unhealthy` status. Use the deployment platform's supported health-remediation behavior rather than assuming a health check itself restarts anything.
 
-## Debug a Running Container
+## Debugging Inside a Container
 
 ```sh
 docker exec orders-api id
@@ -75,7 +75,7 @@ These commands only work if those programs exist in the image. `exec` cannot ins
 
 Use a temporary diagnostic container on the same network for connectivity checks, as shown in [Docker Networking](networking.md). Adding a shell or installing packages into a running production container is not a reproducible repair. Make the actual fix in source, image configuration, or deployment configuration and recreate the container.
 
-## Debug Builds and Cache
+## Build Failures
 
 For an application project containing a Dockerfile:
 
@@ -89,7 +89,7 @@ Read the first meaningful failure, not just the final nonzero status. Check buil
 
 With multi-stage builds, inspect or build a named intermediate target instead of adding debugging tools to the final runtime image. See [Dockerfiles and Image Builds](dockerfiles-and-multi-stage-builds.md) for cache boundaries, build secrets, and multi-stage examples.
 
-## Compose Operations
+## Compose Projects
 
 Run these from the project directory, or pass the intended file with `-f` and project with `-p`:
 
@@ -102,7 +102,7 @@ docker compose images
 
 Validate the resolved configuration before recreating resources. Wrong environment interpolation, a different project name, or an unexpected override file can explain many apparent runtime problems. See [Docker Compose](compose.md) for a runnable stack and the difference between restart, recreation, and volume deletion.
 
-## Cleanup Without Losing Data
+## Disk Usage and Cleanup
 
 First identify what consumes space:
 
@@ -128,7 +128,7 @@ Treat deletion of volumes as data deletion. "Unused" means not currently attache
 
 A volume is persistence, not a backup. Keep application-consistent backups, test restores, and plan database upgrades before changing major image versions. See [Docker Storage](mounts-and-copying-files.md#backups-and-database-upgrades).
 
-## Before Calling It Done
+## Verifying a Fix
 
 - The service starts from the intended image, not just from an old container that happened to be running.
 - Requests work from the actual caller's network location with the intended credentials.

@@ -720,4 +720,248 @@ body:has(.library-home) .content-panel:has(> .sl-container > h1#_top) {
 			grid-template-columns: 1fr;
 		}
 	}
+
+	.home-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: 2rem;
+		padding: 3rem 0 2.5rem;
+		border-bottom: 1px solid var(--sl-color-hairline);
+	}
+
+	.home-header > div {
+		flex: 1 1 22rem;
+		min-width: 0;
+	}
+
+	.home-header .eyebrow {
+		margin-bottom: 0.8rem;
+	}
+
+	.home-header h1 {
+		margin: 0;
+		font-size: 3rem;
+		line-height: 1.1;
+	}
+
+	.home-header > div > p:last-child {
+		margin: 0.75rem 0 0;
+		color: var(--muted);
+	}
+
+	.home-search {
+		display: flex;
+		flex: 1 1 18rem;
+		align-items: center;
+		gap: 0.75rem;
+		max-width: 22rem;
+		min-width: 0;
+		padding: 0.9rem 1rem;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 4px;
+		background: var(--paper);
+		color: var(--ink);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.home-search > span:last-child {
+		margin-left: auto;
+		color: var(--signal);
+	}
+
+	.home-search:hover,
+	.home-search:focus-visible {
+		border-color: var(--link-accent);
+		color: var(--link-accent);
+	}
+
+	.subject-browser {
+		padding: 2.5rem 0 0;
+	}
+
+	.subject-heading,
+	.subject-guides-heading {
+		display: flex;
+		align-items: end;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 1.2rem;
+	}
+
+	.subject-heading h2,
+	.subject-guides-heading h2 {
+		margin: 0;
+		font-size: 2rem;
+		line-height: 1.15;
+	}
+
+	.subject-heading > span,
+	.subject-guides-heading > span,
+	.subject-card-footer {
+		color: var(--muted);
+		font-family: 'IBM Plex Mono', monospace;
+		font-size: 0.72rem;
+	}
+
+	.subject-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+		gap: 0.75rem;
+	}
+
+	.subject-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		min-width: 0;
+		min-height: 10rem;
+		padding: 1.15rem;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 4px;
+		background: var(--sl-color-bg-sidebar);
+		color: var(--ink);
+		text-decoration: none;
+	}
+
+	.subject-card strong {
+		font-family: 'Newsreader Variable', Georgia, serif;
+		font-size: 1.35rem;
+		font-weight: 500;
+		line-height: 1.2;
+	}
+
+	.subject-card > span:not(.subject-card-footer) {
+		color: var(--muted);
+		font-size: 0.85rem;
+		line-height: 1.45;
+	}
+
+	.subject-card-footer {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-top: auto;
+		padding-top: 0.7rem;
+	}
+
+	.subject-card-footer span {
+		color: var(--signal);
+		font-size: 1rem;
+	}
+
+	.subject-card:hover,
+	.subject-card:focus-visible,
+	.subject-card[aria-current] {
+		border-color: var(--link-accent);
+	}
+
+	.subject-card[aria-current] {
+		box-shadow: inset 0 3px var(--link-accent);
+	}
+
+	.subject-guides {
+		display: none;
+		scroll-margin-top: 5rem;
+		margin-top: 2.5rem;
+		padding-top: 2rem;
+		border-top: 1px solid var(--sl-color-hairline);
+	}
+
+	.subject-guides:target {
+		display: block;
+	}
+
+	.subject-guides-heading .eyebrow {
+		margin-bottom: 0.4rem;
+	}
+
+	.subject-back {
+		color: var(--link-accent);
+		font-size: 0.85rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.subject-back:hover {
+		color: var(--signal);
+		text-decoration: underline;
+	}
+
+	.subject-group {
+		margin-top: 1.5rem;
+	}
+
+	.subject-group h3 {
+		margin: 0 0 0.5rem;
+		font-size: 1.25rem;
+	}
+
+	.subject-links {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0 2rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.subject-links li {
+		min-width: 0;
+		padding: 0.8rem 0;
+		border-top: 1px solid var(--sl-color-hairline);
+	}
+
+	.subject-links a {
+		display: grid;
+		gap: 0.25rem;
+		color: var(--link-accent);
+		text-decoration: none;
+	}
+
+	.subject-links a:hover strong {
+		color: var(--signal);
+		text-decoration: underline;
+	}
+
+	.subject-links a span {
+		color: var(--muted);
+		font-size: 0.85rem;
+		line-height: 1.45;
+	}
+
+	@media (max-width: 600px) {
+		.home-header {
+			align-items: stretch;
+			flex-direction: column;
+			gap: 1.5rem;
+			padding: 2rem 0;
+		}
+
+		.home-header > div,
+		.home-search {
+			flex: initial;
+		}
+
+		.home-header h1 {
+			font-size: 2.3rem;
+		}
+
+		.home-search {
+			width: 100%;
+			max-width: none;
+		}
+
+		.subject-grid,
+		.subject-links {
+			grid-template-columns: 1fr;
+		}
+
+		.subject-card {
+			min-height: 0;
+		}
+	}
 }

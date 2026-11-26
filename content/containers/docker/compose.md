@@ -10,7 +10,7 @@ Docker Compose describes related services, networks, and volumes in a YAML file,
 
 Documentation checked: 2026-11-15. Commands use the current `docker compose` plugin, not the legacy standalone `docker-compose` binary. Check your installed version before using newer features.
 
-## What Compose Does
+## Compose File Structure
 
 | Element | Responsibility |
 | --- | --- |
@@ -22,7 +22,7 @@ Documentation checked: 2026-11-15. Commands use the current `docker compose` plu
 
 Compose creates containers; it is not an alternative container runtime. A Compose file also does not automatically provide multi-host scheduling, high availability, production secret management, or application-level retries.
 
-## Lab: PostgreSQL and a Database UI
+## Example: PostgreSQL With a Web UI
 
 This example runs PostgreSQL and Adminer, a browser-based database client. No application source code is required. Run it in a dedicated local directory containing `compose.yaml` and `db-password.txt`. The password file should contain one local development password; keep it out of version control and build contexts, restrict its host permissions, and do not reuse it elsewhere.
 
@@ -71,7 +71,7 @@ The database has no published host port. Adminer reaches it as `db:5432` over th
 
 PostgreSQL 17 stores this image's data under `/var/lib/postgresql/data`. New major image versions can change storage layout and require a database upgrade procedure; changing the tag is not a migration strategy. Both example tags can receive updates; pin reviewed versions or digests where reproducibility is required.
 
-### Start and Verify
+### Starting the Stack
 
 ```sh
 docker compose config --quiet
@@ -87,7 +87,7 @@ Expected SQL values are `app_dev` and `app`. The example's `pg_isready` probe ch
 
 `--wait` waits for services to be running or healthy as applicable. Adminer has no health check here, so running status alone does not establish HTTP readiness. On older Compose versions without `--wait`, start detached and inspect health and logs explicitly.
 
-### Verify Persistence
+### Data Persistence
 
 Create a small table and record:
 
@@ -102,7 +102,7 @@ The row remains because `down` removes the containers and default network but re
 
 Local Compose secrets are file-based mounts, not an encrypted vault. The image must support reading the mounted file; `POSTGRES_PASSWORD_FILE` is a PostgreSQL image convention, not a feature that automatically works for every application.
 
-### Stop Versus Delete
+### Stopping and Removing the Stack
 
 ```sh
 docker compose stop
@@ -118,7 +118,7 @@ docker compose down --volumes
 
 Keep the same project name while following the lab. Changing it creates a different set of project-scoped resources and can make existing data appear to have vanished. Never add `--volumes` to a normal shutdown alias for a stack containing valuable data.
 
-## Everyday Commands
+## Common Commands
 
 | Command | Purpose |
 | --- | --- |
@@ -136,7 +136,7 @@ Keep the same project name while following the lab. Changing it creates a differ
 
 `exec` uses an existing container. `run` creates a new one and does not publish the service's ports by default. In noninteractive scripts, use `exec -T` when a pseudo-terminal is inappropriate.
 
-## Configuration and Application Development
+## Configuration and Development Workflow
 
 Compose interpolates `${VARIABLE}` placeholders using its environment and applicable `.env` files. A `.env` file is primarily an interpolation source; its values are not automatically all injected into a container. Use a service's `environment` or `env_file` deliberately for container environment variables. Shell values can override `.env` values, so inspect the resolved configuration when debugging.
 

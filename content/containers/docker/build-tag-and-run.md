@@ -16,7 +16,7 @@ Commands use `orders-api` as an illustrative application name. Build commands re
 
 For a minimal exercise requiring no source project, use `docker run --detach --name docker-image-demo --publish 127.0.0.1:8080:80 nginx:stable-alpine`, visit `http://127.0.0.1:8080`, inspect it with `docker logs docker-image-demo`, and remove only that exercise container with `docker rm --force docker-image-demo`. Use a free host port and a running local Docker engine.
 
-## The Lifecycle
+## The Image Lifecycle
 
 ```text
 Dockerfile + context -> build -> orders-api:1.4.0
@@ -49,7 +49,7 @@ The final `.` is the build context. It controls what files `COPY` can read. A Do
 
 `APP_VERSION` is declared in the companion Dockerfile and stored in an image label. Passing a build argument that your Dockerfile never consumes does not configure your application. Build arguments also do not become runtime environment variables automatically.
 
-### Useful Build Flags
+### Common Build Options
 
 | Flag | When to use it | Important distinction |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ docker build --target build -t orders-api:build .
 
 This intentionally creates a tooling-heavy image, not the release runtime image. The companion example's `build` stage runs Maven `verify`; tests still depend on the project's actual plugin configuration and required services.
 
-### Build Versus Buildx
+### Buildx and Multi-Platform Images
 
 Modern Docker uses BuildKit through Buildx for builds. `docker build` is a convenient entry point; `docker buildx build` exposes workflows involving selected builders, explicit exporters, and multiple target platforms. They can differ in builder selection and output handling, so do not assume every successful build is immediately available to `docker run`.
 
@@ -114,11 +114,60 @@ docker buildx build \
 
 This publishes a multi-platform image reference that can select a matching variant when pulled. The default containerd image store can support multi-platform images locally; older/classic image stores and exporters have limitations. `--push` avoids assuming local multi-platform loading works everywhere.
 
-Emulated builds can be much slower, especially for compilation. Native builders may be preferable. BuildKit's `BUILDPLATFORM` and `TARGETPLATFORM` variables support more advanced cross-compilation, but declaring them does not automatically make a compiler or native dependency target the right architecture.
+Emulated builds can be much slower, especially for compilation. Native builders may be preferable, or the build stage can run natively as shown in [Building for Another Platform Without Emulation](#building-for-another-platform-without-emulation).
 
 Do not treat `--provenance=mode=max` as a secret-safe vault: build arguments can appear in provenance. Use secret mounts for credentials and review what metadata is published.
 
-## Tags: Names, Not Immutable Versions
+## Platforms and CPU Architecture
+
+A **platform** identifies the operating system and CPU architecture an image variant was built for, written as `os/architecture[/variant]`: `linux/amd64` for most x86 servers, `linux/arm64` for Apple Silicon and many ARM servers, `linux/arm/v7` for older 32-bit ARM devices.
+
+One image reference can point to an **image index** containing a variant per platform. By default, Docker selects the variant matching the daemon's platform, so the same `docker run alpine:3` works on both an Intel server and an Apple Silicon laptop. If an image has no matching variant, the pull fails with a "no matching manifest" error. An image that claims the wrong platform, or contains binaries for a different one, fails at startup with `exec format error`.
+
+### Pulling and Running a Specific Platform
+
+```bash
+docker run --rm --platform linux/amd64 alpine:3 uname -m
+docker run --rm --platform linux/arm64 alpine:3 uname -m
+```
+
+The commands print `x86_64` and `aarch64`. Whichever platform does not match your machine runs under **emulation**: Docker Desktop provides it through QEMU or Rosetta, while native Linux needs QEMU `binfmt_misc` handlers installed. Emulation is useful for running an image published for only one architecture or reproducing a target-platform problem. It is slower and can behave differently from native hardware, so do not use it for performance testing.
+
+`docker pull --platform linux/amd64 IMAGE` downloads a specific variant without running it. With the classic image store, a local tag holds one platform at a time, so pulling another variant replaces the previous one under that tag. The containerd image store can keep several variants side by side.
+
+### Checking an Image's Platform
+
+```bash
+docker image inspect alpine:3 --format '{{.Os}}/{{.Architecture}}'
+docker buildx imagetools inspect alpine:3
+```
+
+The first command reports the local image. The second queries the registry and lists every platform in the image index, which shows whether a variant exists before you depend on it.
+
+### Selecting a Platform in Compose
+
+```yaml
+services:
+  legacy-tool:
+    image: registry.example.com/team/legacy-tool:2.3
+    platform: linux/amd64
+```
+
+The `platform` setting applies when Compose pulls or builds that service. Set it only for services that need a specific platform; leaving it unset lets each machine use its native variant.
+
+### Building for Another Platform Without Emulation
+
+In a multi-stage build, `FROM --platform=$BUILDPLATFORM` runs a stage on the builder's own architecture, while later stages without that option use the target platform. BuildKit sets `BUILDPLATFORM` to the machine running the build and `TARGETPLATFORM` to the platform requested with `--platform`.
+
+For the Java example in [Dockerfiles and Image Builds](dockerfiles-and-multi-stage-builds.md#example-a-java-application-image), only the build stage changes:
+
+```dockerfile
+FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-21 AS build
+```
+
+Maven and the compiler then run natively, and the resulting JAR is copied into a runtime stage built for each target platform. This works because bytecode is architecture-independent. For languages that compile to native code, the build stage must explicitly target the requested architecture, for example by declaring `ARG TARGETOS TARGETARCH` in the stage and passing them to the compiler, such as Go's `GOOS` and `GOARCH`. Declaring the variables alone does not make a compiler or native dependency produce the right architecture.
+
+## Image Names, Tags, and Digests
 
 The general image reference is:
 
@@ -129,7 +178,7 @@ registry.example.com:5000/team/orders-api:1.4.0
 
 The registry port belongs after the hostname; the tag belongs after the repository. If no tag is supplied, Docker normally uses `latest`. **`latest` is a literal default tag, not a query for the most recently built, newest, or highest-version image.**
 
-### Why Add Tags?
+### Tagging an Image
 
 - Give a build a human-readable release identity such as `1.4.0`.
 - Include a commit or CI build identifier to connect an artifact to its source.
@@ -151,7 +200,7 @@ For exact deployed content, record and use a registry digest: an image reference
 
 Pinning a digest fixes the content but also means security updates require explicitly selecting a new digest and redeploying.
 
-### Publish and Pull Deliberately
+### Pushing and Pulling Images
 
 `registry.example.com` is a placeholder for your real registry. Authenticate using `docker login registry.example.com`; use your credential helper or CI secret integration rather than a password in command history.
 
@@ -184,7 +233,7 @@ docker run --rm \
 
 The service is reachable at `http://localhost:8080` if it starts successfully and listens on the container interface, not just container-local loopback. Supply any database connections or other application dependencies required by your actual service. This command deliberately keeps output attached to the terminal.
 
-### Useful Run Flags
+### Common Run Options
 
 | Flag | Meaning | Typical caution |
 | --- | --- | --- |
@@ -204,6 +253,7 @@ The service is reachable at `http://localhost:8080` if it starts successfully an
 | `-w`, `--workdir PATH` | Override the working directory. | Does not restrict access to other paths. |
 | `--entrypoint PROGRAM` | Replace the image entrypoint. | Supply its arguments after the image; overriding clears the image's default command. |
 | `--pull always\|missing\|never` | Set image-pull behavior. | Default is `missing`; a locally present mutable tag may otherwise be stale. |
+| `--platform linux/amd64` | Select which image variant to pull and run. | A non-native platform runs under emulation, if available. |
 | `--restart unless-stopped` | Restart the process according to this policy. | Not a deployment controller, health-based restart, or substitute for recovery design. |
 | `--init` | Add a small init process. | Helps signal forwarding and child reaping; app shutdown behavior still matters. |
 | `--stop-timeout 30` | Allow a grace period before forced termination. | Coordinate with the application's shutdown budget. |
@@ -216,7 +266,7 @@ The service is reachable at `http://localhost:8080` if it starts successfully an
 | `--cap-drop ALL` | Remove Linux capabilities. | Add back only capabilities the workload truly needs. |
 | `--security-opt no-new-privileges=true` | Prevent gaining privileges through exec mechanisms such as setuid. | Complements non-root users and other isolation controls. |
 
-### A More Restricted Service Run
+### Hardening a Container at Run Time
 
 ```bash
 docker run -d \
@@ -245,7 +295,7 @@ The image already sets the same non-root identity; the runtime flag makes that p
 
 Do not add `--privileged`, mount `/var/run/docker.sock`, or disable security profiles just to silence application errors. Access to an ordinary rootful Docker daemon is effectively host-root authority. Prefer narrowly scoped permissions and rootless Docker where appropriate.
 
-## Ports and Networks Are Different
+## Ports
 
 `EXPOSE 8080` is image metadata. `-p 127.0.0.1:9090:8080` publishes host port `9090` to container port `8080`. Neither setting makes the application actually listen there. Publishing a host port is not required for containers on the same user-defined network to communicate on their container ports.
 
@@ -263,21 +313,11 @@ docker volume create orders-data
 
 An application that actually uses `/data` could be launched with `--mount type=volume,source=orders-data,target=/data`. The sample Orders API does not gain a persistence feature just because this directory is mounted. Provision volume ownership for the runtime UID/GID; `USER` alone does not make an arbitrary mounted path writable. Docker can initialize a new empty volume from image-directory contents unless copy-up is disabled; do not assume existing volumes are reinitialized on deployment.
 
-For read-only application configuration, a bind mount can be useful. Assuming the host directory exists and contains the intended configuration, add:
-
-```bash
-docker run --rm \
-  --publish 127.0.0.1:8080:8080 \
-  --mount "type=bind,source=$PWD/config,target=/config,readonly" \
-  --env SPRING_CONFIG_ADDITIONAL_LOCATION=optional:file:/config/ \
-  orders-api:1.4.0
-```
-
-Bind sources refer to the **daemon host**. Docker Desktop handles sharing selected local directories into its VM; a remote Docker context is not automatically accessing the CLI machine's filesystem. Verify ownership and read/traverse permission for the non-root user. A read-only bind mount prevents writes through that mount; it does not make the entire host directory safe to expose.
+A bind mount makes existing host files, such as read-only application configuration, visible inside the container. Bind sources refer to the **daemon host**, which is not necessarily the machine running the CLI. The storage guide covers mount syntax, permissions, and a configuration example.
 
 Keep local environment files out of version control and build contexts, but do not call them a secure secret store. Prefer deployment-managed secret mounts or a secret-management integration supported by the application. Plain `docker run` does not provide the Swarm service `--secret` flag; use the mechanism appropriate to your runtime. Do not reuse build-time `--secret` as if it were a runtime secret option.
 
-## Commands, Entrypoints, and Inspection
+## Overriding Commands and Inspecting Containers
 
 With the companion image's `ENTRYPOINT ["java", "-jar", "/app/app.jar"]`, arguments after the image are application arguments:
 
@@ -307,7 +347,7 @@ docker stats --no-stream orders-api
 
 `docker start` starts an existing stopped container with its existing configuration; `docker run` creates a new one. `docker restart` restarts the same container; it does not apply a new image or all-new run flags. To change image, mounts, or environment, recreate the container through your deployment workflow.
 
-## Shutdown, Health, and Cleanup
+## Stopping, Health Checks, and Removal
 
 ```bash
 docker stop --timeout 30 orders-api

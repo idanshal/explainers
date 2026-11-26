@@ -12,7 +12,7 @@ A **Dockerfile** is a recipe for building a container image. It selects a base f
 
 For the commands that build, name, publish, and launch the result, see [Docker Images and Containers](build-tag-and-run.md). For running an application alongside its dependencies, continue with [Docker Compose](compose.md).
 
-## The Mental Model
+## Build Time Versus Run Time
 
 ```text
 source + Dockerfile + build context -> build -> image
@@ -23,7 +23,7 @@ An **image** contains filesystem layers and configuration such as an entrypoint 
 
 `RUN` executes during the build. `ENTRYPOINT` and `CMD` specify what starts when the resulting image is run. `ENV`, `USER`, and `WORKDIR` can affect both subsequent build instructions and runtime defaults.
 
-## Start With the Build Context
+## The Build Context and .dockerignore
 
 For `docker build -f docker/Dockerfile .`, the final `.` is the **build context**, not an output directory. `COPY` sources are resolved from that context root, not relative to the Dockerfile's directory or your container's working directory.
 
@@ -46,7 +46,7 @@ target
 
 Adjust exclusions for your application. They are not a complete secret detector. Do not ignore a file the build actually needs, such as a public certificate deliberately bundled with the application. This example builds the JAR inside Docker, so excluding the host's `target` is intentional.
 
-## Essential Instructions
+## Dockerfile Instructions
 
 | Instruction | Purpose | Important detail |
 | --- | --- | --- |
@@ -68,17 +68,17 @@ Adjust exclusions for your application. They are not a complete secret detector.
 
 `SHELL` can change the interpreter for shell-form instructions. `ONBUILD` registers instructions for a downstream build using your image as a base; it is rarely needed in an application Dockerfile.
 
-### COPY Is Not cp
+### Copying Files: COPY, RUN cp, and docker cp
 
 There is no Dockerfile `CP` instruction. `COPY` brings files from a build context or another stage into the image. `RUN cp /existing/file /other/file` invokes a command already available **inside that stage**. `docker cp` is a separate CLI command for copying files between a container and the local filesystem; it is not how you define a repeatable application image.
 
 `COPY --chown=10001:10001` sets ownership at copy time, and `COPY --chmod=0444` sets permissions. These options apply to Linux image builds. Numeric ownership does not require resolving a username in the stage's account files.
 
-### WORKDIR Is Not a Persistent cd Command
+### Working Directories
 
 `RUN cd /app` changes directory only for that instruction's shell. Use `WORKDIR /app` when later instructions should also operate there. `WORKDIR` is not a filesystem sandbox: a process can access other paths if permissions allow it.
 
-### ARG and ENV Are Different
+### Build Arguments and Environment Variables
 
 For example, `ARG APP_VERSION=dev` can feed a build-time label. `ENV SERVER_PORT=8080` gives the application a runtime default. A build argument does not become an environment variable in the final container unless you explicitly persist it.
 
@@ -86,7 +86,24 @@ An `ARG` before `FROM` can parameterize a base image reference; declare it again
 
 Do not pass passwords, tokens, or private repository credentials using `ARG`, `ENV`, or copied files. Values can leak through image configuration, layers, logs, history, or build attestations. Deleting a secret in a later layer does not erase it from earlier layers.
 
-## Who Is the User Inside the Container?
+## Layers and the Build Cache
+
+An image is a stack of read-only **layers**. Instructions that change the filesystem, such as `RUN`, `COPY`, and `ADD`, each produce a layer; other instructions record configuration. A container adds one thin writable layer on top, so many containers can share the same image layers.
+
+During a build, Docker reuses a cached layer when the instruction and its inputs are unchanged. Once one step changes, that step and **every step after it** in the stage are rebuilt. Order instructions from least to most frequently changing:
+
+```dockerfile
+COPY pom.xml ./
+RUN mvn -B -ntp dependency:go-offline
+COPY src ./src
+RUN mvn -B -ntp verify
+```
+
+Editing source files invalidates only the last two steps, so dependencies are not downloaded again. Copying the whole project before resolving dependencies would rebuild everything on each source change.
+
+Layers only add data. Deleting a file in a later instruction hides it from the final filesystem but does not remove it from the earlier layer, so it still occupies space and can still be extracted. Inspect a built image's layers with `docker image history IMAGE`.
+
+## Users and Permissions
 
 For Linux containers, the process has a **numeric UID**, primary GID, and possibly supplementary groups. Usernames are names resolved through the container's account database, not automatic mappings to your macOS or Linux login.
 
@@ -99,7 +116,7 @@ Container root is **not the same as unlimited host root**: namespaces, capabilit
 
 **Rootless Docker** runs the daemon and containers without host root privileges. **User-namespace remapping** maps container identities to different host identities. Both are distinct from the Dockerfile's `USER`; using a non-root application user and rootless/user-namespace controls can be complementary.
 
-### File Permissions Still Apply
+### File Permissions
 
 Linux checks numeric ownership, groups, and permission bits. For directories, execute permission permits traversal. A readable JAR under an inaccessible directory is still unusable.
 
@@ -109,7 +126,7 @@ Do not use `chmod -R 777` to make permission errors disappear. Identify the path
 
 On native Linux, running a development tool with `--user "$(id -u):$(id -g)"` can avoid root-owned output in a bind mount. It is not a universal fix: home-directory access, supplementary groups, rootless mappings, and Docker Desktop filesystem sharing can change the behavior. Inspect actual permissions in the target environment.
 
-## Multi-Stage Builds: Build Here, Run There
+## Multi-Stage Builds
 
 A multi-stage Dockerfile contains multiple `FROM` instructions. Each starts a stage with its own base filesystem. The final image normally comes from the last stage, or from the stage selected with `--target`.
 
@@ -125,7 +142,7 @@ runtime stage: JRE + app.jar + non-root user -> final image
 
 Benefits include a smaller final image, less runtime tooling to maintain, a reduced attack surface, and a consistent build environment. The build stage and its caches still exist in the builder's storage, so this is not a way to make unsafe secret handling acceptable.
 
-## Real-World Example: Spring Boot Orders API
+## Example: A Java Application Image
 
 Assume an existing **single-module Maven Spring Boot application targeting Java 21**, with an executable JAR produced by its configured Spring Boot Maven plugin. Java 21 is an intentional compatibility baseline, not a claim that it is the newest Java release. Select the JDK/JRE line matching your actual application's requirements.
 
@@ -166,7 +183,7 @@ USER 10001:10001
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 ```
 
-### Why These Choices?
+### How the Example Works
 
 1. **Separate build and runtime images.** The final stage contains a JRE rather than Maven and a full compiler toolchain. The Ubuntu-based runtime supports the `groupadd` and `useradd` commands used here; Alpine or distroless images need different setup.
 2. **Copy dependency declarations before source.** Source-only changes can reuse the dependency-preparation layer. Maven's cache mount also preserves downloads between builds without copying the repository cache into the final image. `dependency:go-offline` improves reuse but does not guarantee every plugin will work without network access.
@@ -179,19 +196,19 @@ The builder runs its build commands as the base image's default user, normally r
 
 The example assumes no wrapper, additional build inputs, or Maven modules. Copy any required wrapper files, `.mvn` configuration, parent/module descriptors, generated inputs, and source directories explicitly for your actual project. Match the runtime architecture and required native libraries to any native dependencies in the JAR.
 
-### Cache and Test Boundaries
+### Cache Mounts and Test Stages
 
 Cache mounts are performance aids, not required inputs: a clean builder must still produce a correct result. They can retain private dependencies and other sensitive artifacts, so isolate caches across trust boundaries.
 
 This example deliberately makes the runtime stage copy from the stage that runs `verify`. With BuildKit, an unrelated stage can be skipped if the selected target does not depend on it. Merely adding a stage named `test` elsewhere does not guarantee tests run for your release image.
 
-### Writable Paths and Health
+### Writable Paths and Health Checks
 
 The app must be able to write any required temporary data, normally under `/tmp`. A read-only root filesystem at runtime needs an explicit writable temporary mount and, if necessary, storage mounts. Avoid writing uploads, logs, or application state beside the JAR. Applications or libraries extracting native executables may need a temporary filesystem that permits execution; test restrictions rather than applying them blindly.
 
 No `HEALTHCHECK` is included because a JRE image should not be assumed to contain `curl`, `wget`, or your custom probe. Add a probe executable deliberately or configure platform health/readiness probes. A Java process being alive is not proof that its HTTP endpoints or dependencies are ready, and a Docker health status alone does not trigger a restart policy.
 
-## ENTRYPOINT, CMD, and Environment Expansion
+## ENTRYPOINT and CMD
 
 The example's entrypoint is fixed as `java -jar /app/app.jar`. Arguments after the image name are appended to it, such as `--server.port=9090`. Those are **application arguments**. JVM arguments must appear before `-jar`; use a deliberate JVM configuration mechanism such as `JAVA_TOOL_OPTIONS`, not arbitrary arguments after the image name.
 
@@ -199,7 +216,7 @@ The example's entrypoint is fixed as `java -jar /app/app.jar`. Arguments after t
 
 JSON exec form does not expand environment references: `ENTRYPOINT ["java", "$JAVA_OPTS", "-jar", "/app/app.jar"]` passes `$JAVA_OPTS` literally. If a startup script is genuinely needed, handle quoting carefully and end it with `exec` of the application. Do not introduce a shell just to perform avoidable environment expansion.
 
-## Build Secrets Without Baking Them Into the Image
+## Build Secrets
 
 For a private Maven repository, replace the Maven `RUN` instructions as appropriate with secret-mounted settings. For example, the verification instruction can be:
 

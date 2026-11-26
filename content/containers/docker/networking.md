@@ -10,7 +10,20 @@ Docker networking provides connectivity between isolated container processes, ot
 
 Documentation checked: 2026-11-15. Examples target Linux containers on a local Docker Engine or Docker Desktop.
 
-## Three Different Addresses
+## Network Types
+
+Each Docker network uses a **driver** that determines how attached containers connect.
+
+| Driver | What it does | Typical use |
+| --- | --- | --- |
+| `bridge` | A private network on one host; Docker routes outbound traffic and published ports | The default for standalone containers and Compose projects |
+| `host` | The container uses the host's network stack directly | Special cases needing host-level networking; removes network isolation |
+| `none` | No external network interface | Workloads that must not have network access |
+| `overlay` | A network spanning multiple Docker hosts | Swarm services; not needed for single-host development |
+
+List networks with `docker network ls` and inspect one with `docker network inspect NAME`. Most local development uses user-defined bridge networks, which the rest of this guide covers.
+
+## Which Address to Use
 
 | Caller | Destination | Address to use |
 | --- | --- | --- |
@@ -20,7 +33,7 @@ Documentation checked: 2026-11-15. Examples target Linux containers on a local D
 
 Inside a container, `localhost` normally means **that container**. It does not mean your laptop or the database in another container. An application connecting to `localhost:5432` inside its own container is not connecting to a sibling PostgreSQL container.
 
-## Container Ports and Published Ports
+## Publishing Ports
 
 ```sh
 docker run --detach --name docker-guide-server --publish 127.0.0.1:8080:80 nginx:stable-alpine
@@ -63,7 +76,7 @@ The temporary BusyBox container resolves `docker-guide-server` through Docker's 
 
 The legacy default `bridge` network behaves differently from a user-defined bridge, notably for automatic name resolution. Prefer an explicit user-defined network or the default network that Compose creates for a project. Legacy `--link` is not the normal solution.
 
-## Compose Service Discovery
+## Service Discovery in Compose
 
 Compose normally attaches a project's services to a project-specific default network. If the services are named `app` and `db`, configure the app's database hostname as `db`, not a generated container name or the database's host-published port.
 
@@ -71,7 +84,7 @@ Services must share a network to communicate directly. Multiple networks can sep
 
 Avoid specifying `container_name` merely to make discovery work; service names already provide discovery and custom container names can prevent scaling. See [Docker Compose](compose.md) for a complete two-service example.
 
-## Reach a Service on the Host
+## Reaching Services on the Host
 
 Docker Desktop provides `host.docker.internal`. Native Linux Engine may need:
 
@@ -83,7 +96,7 @@ The application's host service must listen on an address reachable from the Dock
 
 Host networking removes the normal network isolation boundary and changes how port publishing works; Docker Desktop support also depends on its settings and version. It is not the default fix for an incorrect hostname.
 
-## Debug in Order
+## Troubleshooting Connectivity
 
 1. **Process:** Is the destination running, and do its logs show a successful startup?
 2. **Listener:** Is it listening on the expected port and interface inside the container?

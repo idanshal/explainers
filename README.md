@@ -126,11 +126,11 @@ Practical explanations of software concepts, tools, and common problems, organiz
 
 #### Docker
 
-- [Docker](content/containers/docker/index.md): Containers, images, architecture, a first local service, and the learning path. <!-- sidebar: {"label":"Overview","order":0} -->
-- [Dockerfiles and Image Builds](content/containers/docker/dockerfiles-and-multi-stage-builds.md): Build contexts, instructions, caching, multi-stage builds, users, and build secrets.
-- [Docker Images and Containers](content/containers/docker/build-tag-and-run.md): Build, tag, publish, run, inspect, and manage application containers.
+- [Docker](content/containers/docker/index.md): Why Docker exists, containers versus virtual machines, core objects, a first container, and the learning path. <!-- sidebar: {"label":"Overview","order":0} -->
+- [Dockerfiles and Image Builds](content/containers/docker/dockerfiles-and-multi-stage-builds.md): Build contexts, instructions, layers and caching, multi-stage builds, users, and build secrets.
+- [Docker Images and Containers](content/containers/docker/build-tag-and-run.md): Build, tag, publish, run, inspect, and manage application containers, including platform and CPU architecture selection.
 - [Docker Storage](content/containers/docker/mounts-and-copying-files.md): Bind mounts, named volumes, permissions, persistence, and copying files.
-- [Docker Networking](content/containers/docker/networking.md): Published ports, container DNS, service discovery, host access, and connectivity debugging.
+- [Docker Networking](content/containers/docker/networking.md): Network types, published ports, container DNS, service discovery, host access, and connectivity debugging.
 - [Docker Compose](content/containers/docker/compose.md): Run a repeatable local stack with health checks, secrets, persistent data, and a PostgreSQL/Adminer lab.
 - [Docker Troubleshooting and Daily Operations](content/containers/docker/troubleshooting.md): Diagnose builds, crashes, networking, permissions, health, disk usage, and safe cleanup.
 

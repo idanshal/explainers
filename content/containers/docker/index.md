@@ -9,7 +9,18 @@ Docker packages an application and its runtime dependencies into an **image**, t
 
 The examples target Linux containers with a local Docker Engine or Docker Desktop and a macOS/Linux-style shell. Published ports bind to loopback unless wider exposure is explicitly needed. Production orchestration is outside this overview's scope.
 
-## The Core Model
+## Why Use Docker?
+
+An application depends on more than its own code: a language runtime, system libraries, configuration, and services such as databases. When each machine installs those separately, versions drift and "it works on my machine" becomes a common failure. Docker addresses this by shipping the application together with its runtime environment as one versioned artifact.
+
+- **Consistency:** The same image runs on a laptop, a CI runner, and a server, so fewer differences hide between environments.
+- **Isolation:** Each container has its own filesystem, processes, and network view, so two services can use conflicting dependency versions on one host.
+- **Disposable dependencies:** A database or message broker can be started for development and removed afterward without installing it on the host.
+- **Simple distribution:** Images are pushed to and pulled from registries, giving build and deployment a shared, named artifact.
+
+Docker does not make an application stateless, secure, or production-ready by itself. Data, secrets, networking, and monitoring still need deliberate design.
+
+## Core Concepts
 
 | Term | What it means |
 | --- | --- |
@@ -22,7 +33,20 @@ The examples target Linux containers with a local Docker Engine or Docker Deskto
 | Volume | Docker-managed storage with a lifecycle independent of a container |
 | Compose | A declarative way to run related services, networks, and volumes together |
 
+## Containers Versus Virtual Machines
+
 An image is not a miniature virtual machine. Linux containers share a Linux kernel while using isolation and resource controls. Docker Desktop supplies a Linux VM on macOS and for Linux-container workflows on Windows; containers do not use the macOS kernel directly.
+
+| | Container | Virtual machine |
+| --- | --- | --- |
+| Isolates | Processes, filesystem view, network, and resources | A complete guest operating system |
+| Kernel | Shared with the host | Its own guest kernel |
+| Startup | Usually seconds or less | Usually longer, because an OS boots |
+| Typical size | Application plus needed libraries | Full operating system image |
+
+Because containers share a kernel, their isolation boundary is thinner than a VM's. Treat untrusted images and privileged settings accordingly.
+
+## How Docker Works
 
 The Docker CLI talks to a daemon. The active **context** selects which daemon receives commands, so a command can affect a remote machine rather than your laptop. Builds use BuildKit in modern Docker installations; Buildx provides the extended build interface.
 
@@ -35,7 +59,7 @@ source + Dockerfile + build context
                                            + optional persistent storage
 ```
 
-## Check Your Environment
+## Install and Verify Docker
 
 Install [Docker Desktop](https://docs.docker.com/desktop/) on macOS or Windows, or follow the [Docker Engine installation guide](https://docs.docker.com/engine/install/) for a supported Linux distribution. Start the engine before running containers.
 
@@ -48,7 +72,7 @@ docker compose version
 
 `docker version` should show both client and server information. A client version alone does not establish that the daemon is reachable. Linux access to the Docker socket is powerful; membership in the `docker` group effectively grants root-level privileges on the host. Consider rootless mode where appropriate rather than treating socket permissions as an ordinary file-access problem.
 
-## First Local Service
+## Run Your First Container
 
 This example uses an existing web-server image, so no application project or Dockerfile is required. Image pulls require registry access; choose a different host port if `8080` is already occupied.
 
@@ -80,13 +104,13 @@ The container listens on port `80`; your browser reaches it through host port `8
 
 The detailed build examples use a Spring Boot Orders API as an illustrative application. The underlying Docker concepts apply to other languages; adapt application-specific commands to your own project. The local-service, networking, and Compose exercises need no application source code.
 
-## Everyday Decisions
+## Common Design Decisions
 
 - **Source code and local input files:** Use a bind mount when sharing existing host files is intentional. A changed file still needs application reload support to affect a running process.
 - **Database state:** Use a named volume and a database-appropriate backup strategy, not just the container's writable layer.
 - **Application configuration:** Supply non-secret configuration at runtime. Environment variables are not a secret store; use appropriate secret delivery and avoid committing credentials.
 - **Dependency versions:** Distinguish application dependencies, base-image versions, and image tags. Rebuilding the same Dockerfile can change the result if inputs are not pinned.
-- **CPU architecture:** An `arm64` laptop and an `amd64` deployment target can require different image variants. Check platform support; emulation can be slower and does not replace target-platform testing.
+- **CPU architecture:** An `arm64` laptop and an `amd64` deployment target can require different image variants. Check platform support; emulation can be slower and does not replace target-platform testing. See [Platforms and CPU Architecture](build-tag-and-run.md#platforms-and-cpu-architecture).
 - **Validation:** A successful image build does not prove that the service starts, listens on the right address, can reach its dependencies, or passes application tests.
 
 ## Development Versus Deployment
