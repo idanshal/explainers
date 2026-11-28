@@ -1,4 +1,5 @@
 ---
+description: "Pin Maven per project, generate and use the launcher scripts, and keep local and CI builds aligned."
 level: intermediate
 technologies:
   - Apache Maven

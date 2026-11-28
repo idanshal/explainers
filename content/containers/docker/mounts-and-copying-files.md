@@ -1,4 +1,5 @@
 ---
+description: "Bind mounts, named volumes, permissions, persistence, and copying files."
 level: intermediate
 technologies:
   - Docker

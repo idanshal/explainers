@@ -1,4 +1,6 @@
 ---
+catalogTitle: "LaunchDarkly"
+description: "Practical feature flags, Java/Spring integration, targeting, safe rollouts, testing, outage behavior, and flag lifecycle."
 level: intermediate
 technologies:
     - LaunchDarkly
@@ -234,7 +236,7 @@ public class LaunchDarklyConfiguration {
 }
 ```
 
-Bind `launchdarkly.sdk-key` to a secret supplied externally, for example through Spring's external configuration. Do not commit the value. Inject the client into a small application-owned policy/service using [constructor injection](../../spring-boot/constructor-injection.md).
+Bind `launchdarkly.sdk-key` to a secret supplied externally, for example through Spring's external configuration. Do not commit the value. Inject the client into a small application-owned policy/service using [constructor injection](../../java/spring-boot/core/constructor-injection.md).
 
 The bean above permits fallback operation after the startup wait; it does not implement a readiness policy. Decide whether this is acceptable for your application and expose degraded SDK status through appropriate monitoring. Avoid restart loops that make a LaunchDarkly outage take down an otherwise functional application.
 

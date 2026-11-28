@@ -1,27 +1,11 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Icon } from '@astrojs/starlight/components';
-import ArticleMetadata from '../components/ArticleMetadata.astro';
+import CatalogItems from '../components/CatalogItems.astro';
 import catalog from '../data/catalog.json';
 
-const basePath = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const withBase = (route) => `${basePath}${route.replace(/^\/+/, '')}`;
-const topicId = (name) => `topic-${name.toLowerCase().replaceAll(' ', '-')}`;
-const topicDescriptions = {
-        'AI': 'Models, coding agents, tools, and context.',
-        'Databases': 'Data models, PostgreSQL, Neo4j, and migrations.',
-        'Java': 'Language concepts, libraries, and persistence.',
-        'Spring Boot': 'Application design, data access, and testing.',
-        'Build Tools': 'Maven builds, wrappers, and plugins.',
-        'Command-Line Tools': 'Practical tools for everyday work.',
-        'Web Development': 'Inspect and debug the web.',
-        'Deployment': 'Publishing applications and managing releases.',
-        'Containers': 'Docker images, networking, storage, and operations.',
-        'Networking': 'Secure connections, keys, and GitHub.',
-        'Security': 'Authorization and OAuth flows.',
-        'CI/CD': 'Automate builds and delivery with GitHub Actions.',
-        'Workflow Orchestration': 'Reliable workflows and background processing with Temporal.',
-};
+const topicId = (id) => `topic-${id}`;
+const allArticles = (group) => group.items.flatMap((item) => item.type === 'article' ? [item] : allArticles(item));
 ---
 
 <StarlightPage frontmatter={{ title: 'Explainers', description: 'Clear mental models for software, tools, and systems.', tableOfContents: false }}>
@@ -42,32 +26,26 @@ const topicDescriptions = {
                         </div>
                         <div class="subject-grid">
                                 {catalog.map((category) => (
-                                        <a class="subject-card" href={`#${topicId(category.name)}`}>
+                                                        <a class="subject-card" href={`#${topicId(category.id)}`}>
                                                 <strong>{category.name}</strong>
-                                                <span>{topicDescriptions[category.name] ?? 'Explore guides on this subject.'}</span>
-                                                <span class="subject-card-footer">{category.entries.length} {category.entries.length === 1 ? 'guide' : 'guides'} <span aria-hidden="true">&rarr;</span></span>
+                                                                <span>{category.description}</span>
+                                                                <span class="subject-card-footer">{allArticles(category).length} {allArticles(category).length === 1 ? 'guide' : 'guides'} <span aria-hidden="true">&rarr;</span></span>
                                         </a>
                                 ))}
                         </div>
 
-                        {catalog.map((category) => {
-                                const visibleEntries = category.entries.filter((entry) => !category.sections.some((section) => section.entries.some((item) => item.contentPath === entry.contentPath)));
-                                return (
-                                        <section class="subject-guides" id={topicId(category.name)} aria-labelledby={`${topicId(category.name)}-title`}>
+                                        {catalog.map((category) => (
+                                                        <section class="subject-guides" id={topicId(category.id)} aria-labelledby={`${topicId(category.id)}-title`}>
                                                 <div class="subject-guides-heading">
                                                         <div>
                                                                 <p class="eyebrow">Subject</p>
-                                                                <h2 id={`${topicId(category.name)}-title`}>{category.name}</h2>
+                                                                                <h2 id={`${topicId(category.id)}-title`}>{category.name}</h2>
                                                         </div>
                                                         <a class="subject-back" href="#subjects-title">All subjects <span aria-hidden="true">&uarr;</span></a>
                                                 </div>
-                                                {visibleEntries.length > 0 && <ul class="subject-links">{visibleEntries.map((entry) => <li><a href={withBase(entry.route)}><strong>{entry.title}</strong><span>{entry.description}</span></a><ArticleMetadata level={entry.level} readingMinutes={entry.readingMinutes} compact /></li>)}</ul>}
-                                                {category.sections.map((section) => (
-                                                        <section class="subject-group"><h3>{section.name}</h3><ul class="subject-links">{section.entries.map((entry) => <li><a href={withBase(entry.route)}><strong>{entry.title}</strong><span>{entry.description}</span></a><ArticleMetadata level={entry.level} readingMinutes={entry.readingMinutes} compact /></li>)}</ul></section>
-                                                ))}
+                                                                <CatalogItems items={category.items} />
                                         </section>
-                                );
-                        })}
+                                        ))}
                 </section>
                 <footer class="library-footer"><span>Written to be understood. Kept in the open.</span><a href="https://github.com/idanshal/explainers">Read the source on GitHub <span aria-hidden="true">↗</span></a></footer>
         </main>

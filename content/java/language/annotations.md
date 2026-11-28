@@ -1,4 +1,6 @@
 ---
+catalogTitle: "Annotations"
+description: "Annotation declarations, practical uses, and meta-annotations."
 level: intermediate
 technologies:
     - Java

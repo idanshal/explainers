@@ -3,7 +3,8 @@ import ArticleMetadata from './ArticleMetadata.astro';
 import catalog from '../data/catalog.json';
 
 const route = `/${Astro.locals.starlightRoute.entry.id}/`;
-const entry = catalog.flatMap((category) => category.entries).find((item) => item.route === route);
+const articles = (group) => group.items.flatMap((item) => item.type === 'article' ? [item] : articles(item));
+const entry = catalog.flatMap(articles).find((item) => item.route === route);
 ---
 
 <h1 id="_top">{Astro.locals.starlightRoute.entry.data.title}</h1>

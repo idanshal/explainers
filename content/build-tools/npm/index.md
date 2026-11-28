@@ -1,4 +1,6 @@
 ---
+description: "Understand npm and Node.js, add dependencies, use package scripts, and install from a lockfile."
+sidebar: {label: Overview}
 level: foundations
 technologies:
   - npm

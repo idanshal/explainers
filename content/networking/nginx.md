@@ -1,4 +1,5 @@
 ---
+description: "Web serving, virtual hosts, location matching, reverse proxying, load balancing, and configuration troubleshooting."
 level: intermediate
 technologies:
   - NGINX

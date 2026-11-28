@@ -1,4 +1,6 @@
 ---
+description: "Graph fundamentals, Cypher, and Java/Spring Boot integration."
+sidebar: {label: Overview}
 technologies:
   - Neo4j
 ---

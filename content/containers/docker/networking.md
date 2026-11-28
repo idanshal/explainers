@@ -1,4 +1,5 @@
 ---
+description: "Network types, published ports, container DNS, service discovery, host access, and connectivity debugging."
 level: intermediate
 technologies:
   - Docker

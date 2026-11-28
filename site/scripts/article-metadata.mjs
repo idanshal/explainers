@@ -1,8 +1,17 @@
 import matter from 'gray-matter';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
+import { toString } from 'mdast-util-to-string';
 
 const levels = new Set(['foundations', 'intermediate', 'advanced']);
+
+export function articleTitle(markdown) {
+        const tree = unified().use(remarkParse).parse(matter(markdown).content);
+        const titles = tree.children.filter((node) => node.type === 'heading' && node.depth === 1);
+        const text = titles.length === 1 && toString(titles[0]).trim();
+        if (!text) throw new Error('Article requires exactly one nonempty level-one heading');
+        return text;
+}
 
 export function articleMetadata(markdown, { overview = false } = {}) {
         const { data, content } = matter(markdown);
@@ -37,7 +46,7 @@ export function articleMetadata(markdown, { overview = false } = {}) {
         for (const node of tree.children) {
                 if (node.type === 'heading' && node.depth === 2) {
                         const heading = node.children.map((child) => child.value ?? '').join('').trim();
-                        excluded = /^(references|further reading)$/i.test(heading);
+                        excluded = /^(?:official )?(?:references|sources|further reading)$/i.test(heading);
                 }
                 if (!excluded) visit(node);
         }

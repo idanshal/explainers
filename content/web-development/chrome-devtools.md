@@ -1,4 +1,5 @@
 ---
+description: "Inspect pages, debug JavaScript and network requests, test responsive behavior, and profile performance."
 level: intermediate
 technologies:
   - Chrome DevTools

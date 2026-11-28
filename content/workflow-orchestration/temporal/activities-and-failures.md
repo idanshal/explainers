@@ -1,4 +1,5 @@
 ---
+description: "Timeouts, retries, heartbeats, cancellation, failure conversion, and duplicate-safe effects."
 level: advanced
 technologies:
     - Temporal

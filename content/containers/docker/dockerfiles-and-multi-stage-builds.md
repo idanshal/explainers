@@ -1,4 +1,5 @@
 ---
+description: "Build contexts, instructions, layers and caching, multi-stage builds, users, and build secrets."
 level: intermediate
 technologies:
     - Docker

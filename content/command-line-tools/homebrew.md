@@ -1,4 +1,5 @@
 ---
+description: "Install and maintain command-line tools and desktop apps with Homebrew."
 level: foundations
 technologies:
   - Homebrew

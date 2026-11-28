@@ -1,4 +1,5 @@
 ---
+description: "Connect with the Java driver and Spring Data Neo4j."
 level: intermediate
 technologies:
     - Neo4j

@@ -1,4 +1,5 @@
 ---
+description: "Authorization code flow with PKCE, sign-in versus authorization, token roles, and a Microsoft Graph example."
 level: intermediate
 technologies:
   - Microsoft Entra ID

@@ -1,4 +1,5 @@
 ---
+description: "Payload limits, event counts, Continue-As-New, external storage, and retention."
 level: advanced
 technologies:
   - Temporal

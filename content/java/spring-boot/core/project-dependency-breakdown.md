@@ -1,4 +1,5 @@
 ---
+description: "A representative Maven application's dependencies, build settings, H2 console activation, and version considerations."
 level: intermediate
 technologies:
   - Spring Boot

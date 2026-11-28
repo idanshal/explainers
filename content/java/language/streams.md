@@ -1,4 +1,6 @@
 ---
+catalogTitle: "Java Streams"
+description: "Why to use streams, chained filters, flatMap, collectors, ordering, and common pitfalls."
 level: intermediate
 technologies:
         - Java
@@ -487,7 +489,7 @@ Finally, `forEach` returns `void`, so `forEach(...).forEach(...)` is not a valid
 
 Modern streams also support `gather` and standard `Gatherers` (final since Java 24) for richer intermediate transformations such as windows. They complement these fundamentals; they are not required for ordinary filtering, flattening, and collecting.
 
-## Bottom Line
+## Choosing Stream Operations
 
 Use streams for clear data transformations, not just to replace every loop. Two adjacent filters are normal and do not imply two materialized passes. Preserve safety guards, reason about operation order, use `flatMap` for zero-to-many expansion, and choose a collector whose result shape, ordering, and mutability match the caller's needs. For maps, decide what duplicate keys mean. For `reduce`, require an associative combination and a genuine identity when one is supplied.
 

@@ -1,4 +1,6 @@
 ---
+description: "Why Docker exists, containers versus virtual machines, core objects, a first container, and the learning path."
+sidebar: {label: Overview}
 technologies:
     - Docker
 ---

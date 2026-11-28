@@ -1,4 +1,5 @@
 ---
+description: "What Flyway does, how to run it, and how filenames, checksums, and database history control SQL migrations."
 level: intermediate
 technologies:
     - Flyway

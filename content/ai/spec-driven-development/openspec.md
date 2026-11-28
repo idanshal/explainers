@@ -1,4 +1,5 @@
 ---
+description: "Change proposals, delta specifications, implementation, and archiving, with a CSV export example."
 level: intermediate
 ---
 
@@ -219,5 +220,5 @@ Choose OpenSpec when its change-and-delta model matches how your team wants to m
 - [Installation](https://openspec.dev/docs/installation)
 - [Upgrade to OpenSpec 2.0](https://openspec.dev/docs/upgrade-to-2)
 - [Spec-driven schema and delta specs](https://openspec.dev/docs/schemas/spec-driven)
-- [Agent Skills](skills.md)
+- [Agent Skills](../agent-customization/skills.md)
 - [GitHub Spec Kit](spec-kit.md)

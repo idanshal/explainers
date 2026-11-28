@@ -4,13 +4,15 @@
   "type": "module",
   "scripts": {
     "prepare:catalog": "node scripts/prepare-catalog.mjs",
+    "sync:catalog": "node scripts/prepare-catalog.mjs --write-readme",
     "predev": "npm run prepare:catalog",
-    "prebuild": "npm run prepare:catalog",
+    "prebuild": "npm run check:content",
     "precheck:content": "npm run prepare:catalog",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "test": "node --test scripts/*.test.mjs",
+    "test:e2e": "playwright test",
     "check:content": "node scripts/check-content.mjs"
   },
   "dependencies": {
@@ -23,9 +25,15 @@
     "astro": "^7.4.11",
     "astro-mermaid": "^2.2.0",
     "gray-matter": "^4.0.3",
+    "hast-util-from-html": "^2.1.0",
+    "mdast-util-to-markdown": "^2.2.5",
+    "mdast-util-to-string": "^4.0.0",
     "mermaid": "^12.3.0",
     "remark-parse": "^11.0.0",
     "simple-icons": "^16.38.0",
     "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
   }
 }

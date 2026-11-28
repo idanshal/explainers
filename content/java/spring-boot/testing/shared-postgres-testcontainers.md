@@ -1,4 +1,6 @@
 ---
+catalogTitle: "Shared PostgreSQL Testcontainers"
+description: "Container lifecycles, reusable declarations, and sharing PostgreSQL across tests."
 level: advanced
 technologies:
     - Spring Boot

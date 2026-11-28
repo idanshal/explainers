@@ -1,4 +1,5 @@
 ---
+description: "Build, tag, publish, run, inspect, and manage application containers, including platform and CPU architecture selection."
 level: intermediate
 technologies:
   - Docker

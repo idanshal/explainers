@@ -1,4 +1,6 @@
 ---
+description: "Build and run Java with and without Maven, understand POMs and dependencies, then connect the build to Spring Boot."
+sidebar: {label: Overview}
 technologies:
     - Apache Maven
     - Java

@@ -1,4 +1,6 @@
 ---
+catalogTitle: "Relational Table Patterns"
+description: "Common table roles and how they model relational data."
 level: foundations
 ---
 

@@ -1,4 +1,5 @@
 ---
+description: "Convert Markdown, HTML, Word documents, and PDFs with Pandoc."
 level: intermediate
 technologies:
   - Pandoc

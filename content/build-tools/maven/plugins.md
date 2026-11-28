@@ -1,4 +1,5 @@
 ---
+description: "Common build plugins and the role each plays."
 level: intermediate
 technologies:
   - Apache Maven

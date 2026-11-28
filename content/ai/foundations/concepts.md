@@ -1,4 +1,5 @@
 ---
+description: "Start here for models, prompts, context, agents, tools, skills, memory, and RAG."
 level: foundations
 ---
 
@@ -32,7 +33,7 @@ Start here for the vocabulary used in AI-enabled workflows. A model, an agent, a
 
 **Skill**: Reusable task-specific know-how for an agent, usually instructions and sometimes reference files, templates, or scripts. The open Agent Skills format packages these in a folder with a `SKILL.md`; individual products may also use "skill" for their own, non-portable customization format. A skill guides an agent but does not run independently as an agent.
 
-For example, a UI-design skill can guide a coding agent's design decisions. The agent still decides what to do and uses tools to edit or test the application. See [Agent Skills](skills.md) for a concrete example and compatibility checks.
+For example, a UI-design skill can guide a coding agent's design decisions. The agent still decides what to do and uses tools to edit or test the application. See [Agent Skills](../agent-customization/skills.md) for a concrete example and compatibility checks.
 
 ## Memory, Retrieval, and Connections
 
@@ -40,7 +41,7 @@ For example, a UI-design skill can guide a coding agent's design decisions. The 
 
 **Retrieval-augmented generation (RAG)**: A pattern where an application searches an external knowledge source and supplies relevant results as context for a model response. Retrieval can be implemented with or without MCP.
 
-**Model Context Protocol (MCP)**: A protocol for connecting AI applications to servers that expose capabilities such as tools, resources, and prompts. A tool is not itself an MCP server, and an application can offer tools without using MCP. See [MCP](mcp.md) for the architecture and documentation-retrieval examples.
+**Model Context Protocol (MCP)**: A protocol for connecting AI applications to servers that expose capabilities such as tools, resources, and prompts. A tool is not itself an MCP server, and an application can offer tools without using MCP. See [MCP](../tools-and-integrations/mcp.md) for the architecture and documentation-retrieval examples.
 
 ## Quick Distinctions
 
@@ -60,12 +61,12 @@ For example, a UI-design skill can guide a coding agent's design decisions. The 
 
 ## Further Reading
 
-- [AI](index.md): Models, execution capabilities, and how to evaluate a developer-facing AI workflow.
+- [AI](../index.md): Models, execution capabilities, and how to evaluate a developer-facing AI workflow.
 - [Coding Agents](coding-agents.md): Product interfaces, execution environments, and permissions.
-- [Tools in VS Code](tools-in-vscode.md): Callable operations, tool sources, and execution approvals.
-- [Agent Skills](skills.md): Reusable guidance, compatibility, and a specialized skill example.
-- [Context Optimization](context-optimization.md): Input filtering, output concision, and token-saving tradeoffs.
-- [MCP](mcp.md): Protocol roles and concrete server integrations.
+- [Tools in VS Code](../tools-and-integrations/tools-in-vscode.md): Callable operations, tool sources, and execution approvals.
+- [Agent Skills](../agent-customization/skills.md): Reusable guidance, compatibility, and a specialized skill example.
+- [Context Optimization](../context-and-token-usage/context-optimization.md): Input filtering, output concision, and token-saving tradeoffs.
+- [MCP](../tools-and-integrations/mcp.md): Protocol roles and concrete server integrations.
 
 ## References
 

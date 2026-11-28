@@ -1,4 +1,5 @@
 ---
+description: "Nodes, relationships, graph modeling, Neo4j, and alternatives."
 level: foundations
 ---
 

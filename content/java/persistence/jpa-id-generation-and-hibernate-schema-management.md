@@ -1,4 +1,5 @@
 ---
+description: "ID generation, schema settings, and Spring Boot defaults."
 level: advanced
 technologies:
     - Java

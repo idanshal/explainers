@@ -1,4 +1,5 @@
 ---
+description: "VS Code, Copilot CLI, Claude Code, Codex, execution environments, and permissions."
 level: intermediate
 technologies:
   - GitHub Copilot
@@ -30,7 +31,7 @@ Review approval requests carefully. Broad or automatic tool approval increases t
 
 The model, agent runtime, and editor are different parts of the setup. Changing the model does not automatically grant new tools, credentials, or permissions. Likewise, installing an extension does not necessarily expose its commands to the agent.
 
-**Useful distinction:** Copilot in VS Code is not the same interface as Copilot CLI. For tool sources, selection, approval boundaries, and a test-fixing example in the editor, see [Tools in VS Code](tools-in-vscode.md).
+**Useful distinction:** Copilot in VS Code is not the same interface as Copilot CLI. For tool sources, selection, approval boundaries, and a test-fixing example in the editor, see [Tools in VS Code](../tools-and-integrations/tools-in-vscode.md).
 
 ## Copilot CLI
 
@@ -58,13 +59,13 @@ The CLI runs locally in a terminal and works against a local project. Its sandbo
 
 ## Specialized Skills
 
-A skill supplies reusable guidance to an agent; it is not another coding agent. See [Agent Skills](skills.md) for the distinction between instructions, skills, and tools, including the UI UX Pro Max example.
+A skill supplies reusable guidance to an agent; it is not another coding agent. See [Agent Skills](../agent-customization/skills.md) for the distinction between instructions, skills, and tools, including the UI UX Pro Max example.
 
 ## Choosing a Tool
 
 Choose based on the execution environment, permissions, repository integrations, and customization your workflow needs, not just the model or product name. A local CLI, IDE integration, and cloud agent from the same vendor need not have identical capabilities or access.
 
-For editor capabilities, see [Tools in VS Code](tools-in-vscode.md). For documentation connections, see [MCP](mcp.md). For response concision and command-output filtering, see [Context Optimization](context-optimization.md).
+For editor capabilities, see [Tools in VS Code](../tools-and-integrations/tools-in-vscode.md). For documentation connections, see [MCP](../tools-and-integrations/mcp.md). For response concision and command-output filtering, see [Context Optimization](../context-and-token-usage/context-optimization.md).
 
 ## References
 

@@ -1,4 +1,6 @@
 ---
+catalogTitle: "Jackson 3 Mr Bean"
+description: "What the module does, how to configure it, and its limitations."
 level: advanced
 technologies:
     - Java

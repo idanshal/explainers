@@ -1,4 +1,5 @@
 ---
+description: "Key pairs, SSH agents, host configuration, and GitHub authentication."
 level: foundations
 ---
 

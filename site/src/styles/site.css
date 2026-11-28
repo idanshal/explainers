@@ -101,6 +101,10 @@ body:has(.library-home) .content-panel:has(> .sl-container > h1#_top) {
 	font-size: 1.35rem;
 }
 
+#starlight__sidebar a[aria-current='page']:not(.large) {
+	font-weight: 400;
+}
+
 .sl-markdown-content a:not(:where(.not-content *)) {
 	text-decoration-color: #9ab2a2;
 	text-underline-offset: 0.2em;

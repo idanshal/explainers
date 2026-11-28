@@ -1,4 +1,5 @@
 ---
+description: "Workflow concurrency, asynchronous Activity completion, and SDK virtual-thread configuration."
 level: advanced
 technologies:
     - Temporal

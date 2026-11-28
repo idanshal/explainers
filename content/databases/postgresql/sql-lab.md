@@ -1,4 +1,5 @@
 ---
+description: "Set up PostgreSQL and query a bookstore database."
 level: foundations
 technologies:
     - PostgreSQL

@@ -1,4 +1,5 @@
 ---
+description: "CLI commands, interval timing, overlap policies, updates, pause, and deletion."
 level: intermediate
 technologies:
   - Temporal

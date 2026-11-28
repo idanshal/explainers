@@ -1,4 +1,5 @@
 ---
+description: "Pagination, snapshots, bounded concurrency, durable batch tables, and recovery."
 level: advanced
 technologies:
      - Temporal

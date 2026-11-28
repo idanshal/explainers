@@ -1,4 +1,6 @@
 ---
+catalogTitle: "GitHub Actions"
+description: "Practical Maven CI, triggers, runners, outputs, artifacts, caching, security, deployments, and troubleshooting."
 level: intermediate
 technologies:
   - GitHub Actions

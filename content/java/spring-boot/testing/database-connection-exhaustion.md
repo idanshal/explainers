@@ -1,4 +1,6 @@
 ---
+catalogTitle: "Database Connection Exhaustion in Tests"
+description: "How contexts and connection pools affect database limits, with diagnosis steps and a worked PostgreSQL example."
 level: advanced
 technologies:
   - Spring Boot

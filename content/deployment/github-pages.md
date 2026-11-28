@@ -1,4 +1,5 @@
 ---
+description: "Static site hosting, project and user site URLs, branch publishing, GitHub Actions setup, and troubleshooting."
 level: intermediate
 technologies:
   - GitHub Pages

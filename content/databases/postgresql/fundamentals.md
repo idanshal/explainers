@@ -1,4 +1,5 @@
 ---
+description: "Tables, keys, SQL, connections, and transactions."
 level: foundations
 technologies:
    - PostgreSQL

@@ -1,4 +1,5 @@
 ---
+description: "Run a repeatable local stack with health checks, secrets, persistent data, and a PostgreSQL/Adminer lab."
 level: intermediate
 technologies:
   - Docker

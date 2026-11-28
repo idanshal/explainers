@@ -1,4 +1,5 @@
 ---
+description: "Connect with JDBC and build a Spring Data JPA API."
 level: intermediate
 technologies:
     - PostgreSQL
@@ -302,7 +303,7 @@ runtime dependencies; no Spring dependency is needed for this class.
   In standalone JDBC, disable auto-commit and explicitly commit or roll back.
 - Boot normally provides a pooled `DataSource`. Borrow and return connections
   promptly; size pools based on the database's total connection budget across
-  instances, not just one application. See [Connection Exhaustion in Tests](../../spring-boot/testing/database-connection-exhaustion.md).
+    instances, not just one application. See [Connection Exhaustion in Tests](../../java/spring-boot/testing/database-connection-exhaustion.md).
 - Manage schema changes with a migration tool such as [Flyway](../migrations/flyway.md),
   and coordinate migrations with application deployment. Do not rely on
   Hibernate `create`, `create-drop`, or automatic updates for production schema
@@ -310,7 +311,7 @@ runtime dependencies; no Spring dependency is needed for this class.
 - Enforce constraints, parameterize queries, inspect query plans, and test with
   representative data. A unique constraint protects against concurrent inserts
   in a way that checking first in Java alone cannot.
-- Test against real PostgreSQL, for example with [PostgreSQL Testcontainers](../../spring-boot/testing/shared-postgres-testcontainers.md),
+- Test against real PostgreSQL, for example with [PostgreSQL Testcontainers](../../java/spring-boot/testing/shared-postgres-testcontainers.md),
   not only an in-memory substitute. Plan and test backup/restore, monitoring,
   least-privilege access, encryption, and connection limits.
 

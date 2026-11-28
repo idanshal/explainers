@@ -1,4 +1,5 @@
 ---
+description: "Essential filters, safe shell arguments, grouping, aggregation, and a worked order-summary example."
 level: intermediate
 technologies:
   - jq

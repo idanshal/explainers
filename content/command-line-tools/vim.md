@@ -1,4 +1,5 @@
 ---
+description: "Learn Vim's modes, movement, editing operators, search, save and quit commands, and essential shortcuts."
 level: foundations
 technologies:
   - Vim

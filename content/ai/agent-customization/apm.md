@@ -1,4 +1,5 @@
 ---
+description: "Agent configuration packages, manifests, lockfiles, target integration, and security boundaries."
 level: intermediate
 technologies:
   - Agent Package Manager

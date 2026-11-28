@@ -1,4 +1,5 @@
 ---
+description: "OIDC sign-in, Calendar API access, PKCE, consent, refresh tokens, and differences from Microsoft Entra ID."
 level: intermediate
 technologies:
   - Google

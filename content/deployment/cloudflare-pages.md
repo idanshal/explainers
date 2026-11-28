@@ -1,4 +1,5 @@
 ---
+description: "A practical site-and-API walkthrough, deployment workflows, configuration, routing, security, operations, and Pages versus Workers."
 level: intermediate
 technologies:
     - Cloudflare Pages

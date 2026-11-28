@@ -1,4 +1,5 @@
 ---
+description: "Diagnose builds, crashes, networking, permissions, health, disk usage, and safe cleanup."
 level: intermediate
 technologies:
   - Docker

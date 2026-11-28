@@ -1,4 +1,5 @@
 ---
+description: "Set up Neo4j and query a small graph step by step."
 level: foundations
 technologies:
   - Neo4j

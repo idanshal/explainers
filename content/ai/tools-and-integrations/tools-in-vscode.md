@@ -1,4 +1,5 @@
 ---
+description: "How agents discover and call built-in, extension, and MCP tools, with approvals and troubleshooting."
 level: intermediate
 ---
 
@@ -8,7 +9,7 @@ Updated Nov 15, 2026
 
 A **tool** is a callable operation exposed to an AI agent: search files, read diagnostics, edit code, run a test command, or query a service. In VS Code, tools let a coding agent act on a task instead of only describing a solution. This guide focuses on GitHub Copilot's agent workflows in VS Code, not every extension or terminal utility available in the editor.
 
-For vocabulary, start with [AI Concepts](concepts.md). For the agent products and their execution environments, see [Coding Agents](coding-agents.md).
+For vocabulary, start with [AI Concepts](../foundations/concepts.md). For the agent products and their execution environments, see [Coding Agents](../foundations/coding-agents.md).
 
 ## From Request to Tool Result
 
@@ -98,7 +99,7 @@ Some environments discover tools dynamically rather than presenting every tool d
 
 **Instructions** guide behavior. A **skill** supplies reusable task-specific know-how. A **tool** performs an operation. None is a substitute for the others: a testing skill might explain which tests to run, but execution still requires an appropriate tool and permission.
 
-Tool results also consume context. Keep searches and test output focused without hiding failures; see [Context Optimization](context-optimization.md).
+Tool results also consume context. Keep searches and test output focused without hiding failures; see [Context Optimization](../context-and-token-usage/context-optimization.md).
 
 ## References
 

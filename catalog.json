@@ -1,0 +1,263 @@
+{
+  "version": 2,
+  "topics": [
+    {
+      "name": "AI",
+      "description": "Models, coding agents, tools, and context.",
+      "items": [
+        "ai/index.md",
+        {
+          "name": "Foundations",
+          "items": [
+            "ai/foundations/concepts.md",
+            "ai/foundations/coding-agents.md"
+          ]
+        },
+        {
+          "name": "Agent Customization",
+          "items": [
+            "ai/agent-customization/skills.md",
+            "ai/agent-customization/apm.md"
+          ]
+        },
+        {
+          "name": "Tools and Integrations",
+          "items": [
+            "ai/tools-and-integrations/tools-in-vscode.md",
+            "ai/tools-and-integrations/mcp.md"
+          ]
+        },
+        {
+          "name": "Context and Token Usage",
+          "items": [
+            "ai/context-and-token-usage/context-optimization.md",
+            "ai/context-and-token-usage/rtk.md"
+          ]
+        },
+        {
+          "name": "Spec-Driven Development",
+          "items": [
+            "ai/spec-driven-development/spec-driven-development.md",
+            "ai/spec-driven-development/openspec.md",
+            "ai/spec-driven-development/spec-kit.md"
+          ]
+        }
+      ],
+      "id": "ai"
+    },
+    {
+      "name": "Databases",
+      "description": "Data models, PostgreSQL, Neo4j, and migrations.",
+      "items": [
+        "databases/index.md",
+        {
+          "name": "Concepts",
+          "items": [
+            "databases/concepts/database-types.md",
+            "databases/concepts/graph-database-fundamentals.md",
+            "databases/concepts/relational-table-patterns.md",
+            "databases/concepts/foreign-keys-and-indexes.md"
+          ]
+        },
+        {
+          "name": "PostgreSQL",
+          "items": [
+            "databases/postgresql/index.md",
+            "databases/postgresql/fundamentals.md",
+            "databases/postgresql/sql-lab.md",
+            "databases/postgresql/java-spring-boot.md"
+          ]
+        },
+        {
+          "name": "Neo4j",
+          "items": [
+            "databases/neo4j/index.md",
+            "databases/neo4j/neo4j-cypher-lab.md",
+            "databases/neo4j/neo4j-java-spring-boot.md"
+          ]
+        },
+        {
+          "name": "Migrations",
+          "items": [
+            "databases/migrations/flyway.md"
+          ]
+        }
+      ],
+      "id": "databases"
+    },
+    {
+      "name": "Java",
+      "description": "Language concepts, libraries, persistence, and Spring Boot.",
+      "items": [
+        {
+          "name": "Language",
+          "items": [
+            "java/language/annotations.md",
+            "java/language/streams.md",
+            "java/language/super-type-tokens.md"
+          ]
+        },
+        {
+          "name": "Jackson",
+          "items": [
+            "java/jackson/jackson-3-mrbean.md"
+          ]
+        },
+        {
+          "name": "Persistence",
+          "items": [
+            "java/persistence/jpa-id-generation-and-hibernate-schema-management.md"
+          ]
+        },
+        {
+          "name": "Spring Boot",
+          "description": "Application design, data access, and testing.",
+          "items": [
+            {
+              "name": "Core",
+              "items": [
+                "java/spring-boot/core/aop.md",
+                "java/spring-boot/core/constructor-injection.md",
+                "java/spring-boot/core/multiple-data-sources.md",
+                "java/spring-boot/core/project-dependency-breakdown.md"
+              ]
+            },
+            {
+              "name": "Testing",
+              "items": [
+                "java/spring-boot/testing/database-connection-exhaustion.md",
+                "java/spring-boot/testing/shared-postgres-testcontainers.md"
+              ]
+            }
+          ]
+        }
+      ],
+      "id": "java"
+    },
+    {
+      "name": "Build Tools",
+      "description": "Maven builds, wrappers, and plugins.",
+      "items": [
+        {
+          "name": "Maven",
+          "items": [
+            "build-tools/maven/index.md",
+            "build-tools/maven/wrapper.md",
+            "build-tools/maven/plugins.md"
+          ]
+        },
+        {
+          "name": "npm",
+          "items": [
+            "build-tools/npm/index.md"
+          ]
+        }
+      ],
+      "id": "build-tools"
+    },
+    {
+      "name": "Command-Line Tools",
+      "description": "Practical tools for everyday work.",
+      "items": [
+        "command-line-tools/homebrew.md",
+        "command-line-tools/jq.md",
+        "command-line-tools/pandoc.md",
+        "command-line-tools/vim.md"
+      ],
+      "id": "command-line-tools"
+    },
+    {
+      "name": "Web Development",
+      "description": "Inspect and debug the web.",
+      "items": [
+        "web-development/chrome-devtools.md"
+      ],
+      "id": "web-development"
+    },
+    {
+      "name": "Deployment",
+      "description": "Publishing applications and managing releases.",
+      "items": [
+        "deployment/github-pages.md",
+        "deployment/cloudflare-pages.md",
+        {
+          "name": "Feature Flags",
+          "items": [
+            "deployment/feature-flags/launchdarkly.md"
+          ]
+        }
+      ],
+      "id": "deployment"
+    },
+    {
+      "name": "Containers",
+      "description": "Docker images, networking, storage, and operations.",
+      "items": [
+        {
+          "name": "Docker",
+          "items": [
+            "containers/docker/index.md",
+            "containers/docker/dockerfiles-and-multi-stage-builds.md",
+            "containers/docker/build-tag-and-run.md",
+            "containers/docker/mounts-and-copying-files.md",
+            "containers/docker/networking.md",
+            "containers/docker/compose.md",
+            "containers/docker/troubleshooting.md"
+          ]
+        }
+      ],
+      "id": "containers"
+    },
+    {
+      "name": "Networking",
+      "description": "Secure connections, keys, and GitHub.",
+      "items": [
+        "networking/ssh-keys-and-github.md",
+        "networking/nginx.md"
+      ],
+      "id": "networking"
+    },
+    {
+      "name": "Security",
+      "description": "Authorization and OAuth flows.",
+      "items": [
+        {
+          "name": "OAuth 2.0",
+          "directory": "oauth2",
+          "items": [
+            "security/oauth2/fundamentals.md",
+            "security/oauth2/oauth2-with-azure.md",
+            "security/oauth2/oauth2-with-google.md"
+          ]
+        }
+      ],
+      "id": "security"
+    },
+    {
+      "name": "CI/CD",
+      "description": "Automate builds and delivery with GitHub Actions.",
+      "items": [
+        "ci-cd/github-actions.md"
+      ],
+      "id": "ci-cd"
+    },
+    {
+      "name": "Workflow Orchestration",
+      "description": "Reliable workflows and background processing with Temporal.",
+      "items": [
+        {
+          "name": "Temporal",
+          "items": [
+            "workflow-orchestration/temporal/index.md",
+            "workflow-orchestration/temporal/activities-and-failures.md",
+            "workflow-orchestration/temporal/data-and-history.md",
+            "workflow-orchestration/temporal/batch-processing.md",
+            "workflow-orchestration/temporal/java-concurrency.md",
+            "workflow-orchestration/temporal/schedules.md"
+          ]
+        }
+      ],
+      "id": "workflow-orchestration"
+    }
+  ]
+}

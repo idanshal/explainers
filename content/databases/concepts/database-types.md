@@ -1,4 +1,5 @@
 ---
+description: "Compare database models, use cases, and tradeoffs."
 level: foundations
 ---
 

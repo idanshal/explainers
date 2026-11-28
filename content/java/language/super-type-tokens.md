@@ -1,4 +1,6 @@
 ---
+catalogTitle: "Super Type Tokens"
+description: "Capturing generic type metadata, type erasure, Spring and Jackson usage, and unresolved type-variable pitfalls."
 level: advanced
 technologies:
     - Java
@@ -274,7 +276,7 @@ Generic metadata can also come from a field or method declaration through `getGe
 
 Use the representation the receiving API accepts. There is no single standard JDK `TypeToken<T>` class and no need to introduce a custom token abstraction when a library already provides the appropriate one.
 
-## Bottom Line
+## Preserving Generic Type Information
 
 A class token says **"User"**; a super type token can say **"List of User"**. The anonymous subclass preserves a concrete generic superclass declaration that reflection can read. Create the token where the full target type is known, pass it to the API that needs it, and do not confuse preserved declaration metadata with recovery of erased object types.
 

@@ -3,19 +3,18 @@ import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import mermaid from 'astro-mermaid';
 import catalog from './src/data/catalog.json' with { type: 'json' };
-import redirects from './src/data/redirects.json' with { type: 'json' };
 import { createSidebar } from './scripts/prepare-catalog.mjs';
 import rewriteContent from './scripts/rewrite-content.mjs';
+import { siteBase } from './scripts/site-config.mjs';
 
-const base = process.env.GITHUB_ACTIONS === 'true' ? '/explainers' : '/';
+const base = siteBase(process.env.SITE_BASE_PATH);
 const sidebar = createSidebar(catalog);
 
 export default defineConfig({
 	site: 'https://idanshal.github.io',
 	base,
-	redirects: Object.fromEntries(Object.entries(redirects).map(([source, destination]) => [source, `${base === '/' ? '' : base}${destination}`])),
 	markdown: {
-		processor: unified({ remarkPlugins: [rewriteContent] }),
+		processor: unified({ remarkPlugins: [[rewriteContent, { base }]] }),
 	},
 	integrations: [
 		mermaid({ autoTheme: true }),

@@ -1,4 +1,6 @@
 ---
+catalogTitle: "Constructor Injection"
+description: "Constructor injection compared with field and setter injection."
 level: foundations
 technologies:
     - Spring Boot

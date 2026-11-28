@@ -1,124 +1,112 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { articleMetadata } from './article-metadata.mjs';
+import matter from 'gray-matter';
+import { toMarkdown } from 'mdast-util-to-markdown';
+import { articleMetadata, articleTitle } from './article-metadata.mjs';
+import { validateCatalog } from './catalog-schema.mjs';
+import { articleRoute } from './routes.mjs';
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repoDir = path.resolve(siteDir, '..');
-const dataDir = path.join(siteDir, 'src/data');
+const startMarker = '<!-- catalog:start -->';
+const endMarker = '<!-- catalog:end -->';
 
-function toRoute(contentPath) {
-	if (contentPath.endsWith('/index.md')) return `/${path.posix.dirname(contentPath)}/`;
-	return `/${contentPath.slice(0, -3)}/`;
-}
-
-export function parseCatalog(markdown) {
-	const categories = [];
-	let inCatalog = false;
-	let category;
-	let section;
-
-	for (const line of markdown.split(/\r?\n/)) {
-		if (line === '## Catalog') {
-			inCatalog = true;
-			continue;
-		}
-		if (inCatalog && line.startsWith('## ')) break;
-		if (!inCatalog) continue;
-
-		const heading = line.match(/^###\s+(.+)$/);
-		if (heading) {
-			category = { name: heading[1], entries: [], sections: [] };
-			section = undefined;
-			categories.push(category);
-			continue;
-		}
-
-		const sectionHeading = line.match(/^####\s+(.+)$/);
-		if (sectionHeading && category) {
-			section = { name: sectionHeading[1], entries: [] };
-			category.sections.push(section);
-			continue;
-		}
-
-		const entry = line.match(/^- \[([^\]]+)\]\(([^)]+)\):\s*(.+)$/);
-		if (entry && category) {
-			const linkedPath = entry[2].replace(/^content\//, '').replace(/\/$/, '');
-			const contentPath = linkedPath.endsWith('.md') ? linkedPath : `${linkedPath}/index.md`;
-			const catalogEntry = {
-				title: entry[1],
-				contentPath,
-				route: toRoute(contentPath),
-				description: entry[3],
-			};
-			const metadata = entry[3].match(/\s+<!--\s*sidebar:\s*(.*?)\s*-->\s*$/);
-			if (metadata) {
-				const sidebar = JSON.parse(metadata[1]);
-				if (!sidebar || typeof sidebar !== 'object' || Array.isArray(sidebar)
-					|| Object.keys(sidebar).some((key) => !['label', 'order'].includes(key))
-					|| (sidebar.label !== undefined && (typeof sidebar.label !== 'string' || !sidebar.label.trim()))
-					|| (sidebar.order !== undefined && (typeof sidebar.order !== 'number' || !Number.isFinite(sidebar.order)))) {
-					throw new Error(`Invalid sidebar metadata for ${contentPath}: use an optional nonempty label and finite numeric order.`);
-				}
-				catalogEntry.description = entry[3].slice(0, metadata.index).trimEnd();
-				catalogEntry.sidebar = sidebar;
+export async function buildCatalog(source, readContent) {
+	validateCatalog(source);
+	async function buildGroup(group) {
+		const items = await Promise.all(group.items.map(async (item) => {
+			if (typeof item !== 'string') return buildGroup(item);
+			let markdown;
+			try {
+				markdown = await readContent(item);
+			} catch (error) {
+				throw new Error(`Cannot read catalog article ${item}: ${error.message}`, { cause: error });
 			}
-			category.entries.push(catalogEntry);
-			section?.entries.push(catalogEntry);
-		}
+			try {
+				const { data } = matter(markdown);
+				if ((data.catalogTitle !== undefined && (typeof data.catalogTitle !== 'string' || !data.catalogTitle.trim()))
+					|| typeof data.description !== 'string' || !data.description.trim()) {
+					throw new Error('Article requires a description and an optional nonempty catalogTitle');
+				}
+				const title = articleTitle(markdown);
+				const sidebar = data.sidebar;
+				if (sidebar !== undefined && (!sidebar || typeof sidebar !== 'object' || Array.isArray(sidebar)
+					|| Object.keys(sidebar).some((key) => key !== 'label')
+					|| (sidebar.label !== undefined && (typeof sidebar.label !== 'string' || !sidebar.label.trim())))) {
+					throw new Error('Invalid sidebar metadata');
+				}
+				return {
+					type: 'article', title: data.catalogTitle ?? title, description: data.description,
+					contentPath: item, route: articleRoute(item), ...(sidebar ? { sidebar } : {}),
+					...articleMetadata(markdown, { overview: item.endsWith('/index.md') }),
+				};
+			} catch (error) {
+				throw new Error(`${item}: ${error.message}`, { cause: error });
+			}
+		}));
+		return { type: 'group', name: group.name, ...(group.id ? { id: group.id } : {}), ...(group.description ? { description: group.description } : {}), items };
 	}
-
-	for (const group of categories) {
-		const firstPath = group.entries[0]?.contentPath ?? '';
-		const directory = firstPath.split('/')[0];
-		group.hasIndex = group.entries.some((entry) => entry.contentPath === `${directory}/index.md`);
-			group.route = group.hasIndex ? `/${directory}/` : null;
-	}
-
-	return categories;
+	return Promise.all(source.topics.map(buildGroup));
 }
 
 export function createSidebar(catalog) {
-	const order = (entry) => entry.sidebar?.order ?? Infinity;
-	const links = (entries) => [...entries]
-		.sort((first, second) => order(first) - order(second))
-		.map((entry) => ({ label: entry.sidebar?.label ?? entry.title, link: entry.route }));
-
-	return [
-		{ label: 'Library', link: '/' },
-		...catalog.map((category) => ({
-			label: category.name,
-			collapsed: true,
-			items: [
-				...links(category.entries.filter((entry) => !category.sections.some((section) => section.entries.some((item) => item.contentPath === entry.contentPath)))),
-				...category.sections.map((section) => ({
-					label: section.name,
-					collapsed: true,
-					items: links(section.entries),
-				})),
-			],
-		})),
-	];
+	function groupItems(group) {
+		return group.items.map((item) => item.type === 'article'
+			? { label: item.sidebar?.label ?? item.title, link: item.route }
+			: { label: item.name, collapsed: true, items: groupItems(item) });
+	}
+	return [{ label: 'Library', link: '/' }, ...catalog.map((group) => ({ label: group.name, collapsed: true, items: groupItems(group) }))];
 }
 
-export async function enrichCatalog(catalog, readContent) {
-	await Promise.all(catalog.flatMap((category) => category.entries.map(async (entry) => {
-		const markdown = await readContent(entry.contentPath);
-		try {
-			Object.assign(entry, articleMetadata(markdown, { overview: entry.contentPath.endsWith('/index.md') }));
-		} catch (error) {
-			throw new Error(`${entry.contentPath}: ${error.message}`, { cause: error });
+export function renderReadmeCatalog(catalog) {
+	const text = (value) => ({ type: 'text', value });
+	const article = (item) => ({
+		type: 'listItem',
+		children: [{ type: 'paragraph', children: [
+			{ type: 'link', url: `content/${item.contentPath}`, children: [text(item.title)] },
+			text(`: ${item.description}`),
+		] }],
+	});
+	const list = (items) => ({ type: 'list', ordered: false, spread: false, children: items });
+	function nestedGroup(group) {
+		return { type: 'listItem', children: [
+			{ type: 'paragraph', children: [{ type: 'strong', children: [text(group.name)] }, ...(group.description ? [text(`: ${group.description}`)] : [])] },
+			list(group.items.map((item) => item.type === 'article' ? article(item) : nestedGroup(item))),
+		] };
+	}
+	function renderGroup(group) {
+		return [
+			{ type: 'heading', depth: 3, children: [text(group.name)] },
+			list(group.items.map((item) => item.type === 'article' ? article(item) : nestedGroup(item))),
+		];
+	}
+	const content = toMarkdown({ type: 'root', children: catalog.flatMap(renderGroup) }, { bullet: '-' }).trimEnd();
+	return `${startMarker}\n\n${content}\n\n${endMarker}`;
+}
+
+export function updateReadme(readme, catalog) {
+	const generated = renderReadmeCatalog(catalog).replace(/\n/g, readme.includes('\r\n') ? '\r\n' : '\n');
+	if (readme.includes(startMarker) || readme.includes(endMarker)) {
+		const start = readme.indexOf(startMarker);
+		const end = readme.indexOf(endMarker);
+		if (start < 0 || end < start || readme.indexOf(startMarker, start + 1) !== -1 || readme.indexOf(endMarker, end + 1) !== -1) {
+			throw new Error('README catalog markers are missing, duplicated, or out of order');
 		}
-	})));
-	return catalog;
+		return `${readme.slice(0, start)}${generated}${readme.slice(end + endMarker.length)}`;
+	}
+	throw new Error('README catalog markers are missing');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-	const catalogSource = await readFile(path.join(repoDir, 'README.md'), 'utf8');
-	const categories = parseCatalog(catalogSource);
-	await enrichCatalog(categories, (contentPath) => readFile(path.join(repoDir, 'content', contentPath), 'utf8'));
-	await mkdir(dataDir, { recursive: true });
-	await writeFile(path.join(dataDir, 'catalog.json'), `${JSON.stringify(categories, null, 2)}\n`);
-
-	console.log(`Prepared catalog for ${categories.reduce((total, category) => total + category.entries.length, 0)} explainers across ${categories.length} topics.`);
+	const source = JSON.parse(await readFile(path.join(repoDir, 'catalog.json'), 'utf8'));
+	const catalog = await buildCatalog(source, (contentPath) => readFile(path.join(repoDir, 'content', contentPath), 'utf8'));
+	const readmePath = path.join(repoDir, 'README.md');
+	const readme = await readFile(readmePath, 'utf8');
+	const updatedReadme = updateReadme(readme, catalog);
+	if (process.argv.includes('--write-readme')) await writeFile(readmePath, updatedReadme);
+	else if (readme !== updatedReadme) throw new Error('README catalog is out of date; run npm --prefix site run sync:catalog');
+	await mkdir(path.join(siteDir, 'src/data'), { recursive: true });
+	await writeFile(path.join(siteDir, 'src/data/catalog.json'), `${JSON.stringify(catalog, null, 2)}\n`);
+	console.log(`Prepared catalog for ${catalog.length} topics.`);
 }

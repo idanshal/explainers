@@ -1,6 +1,6 @@
 # Explainers Website
 
-The website is built from the Markdown articles in `content/` by the Astro project in `site/`. Each article uses a subject-based H1; the site supplies browser metadata without requiring frontmatter. The root README catalog drives the homepage and navigation. See [site authoring and navigation rules](site/README.md) for optional sidebar metadata and standalone article standards.
+The website is built from the Markdown articles in `content/` by the Astro project in `site/`. The root [structured catalog](catalog.json) defines the homepage and navigation; article frontmatter supplies descriptions and display metadata. The catalog section of the root README is generated. See [site authoring and navigation rules](site/README.md) for the authoring workflow and article standards.
 
 ## Local Development
 

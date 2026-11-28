@@ -1,4 +1,6 @@
 ---
+catalogTitle: "Managing Multiple Data Sources"
+description: "What a datasource is, current JDBC and JPA configuration patterns, transactions, migrations, and operational checks."
 level: advanced
 technologies:
     - Spring Boot
@@ -343,7 +345,7 @@ Boot's default migration setup targets its selected default datasource. It does 
 - Use separate migration credentials when DDL privileges should not belong to the runtime application user.
 - For Boot 4 Flyway integration, use `spring-boot-starter-flyway` and the database-specific module where required, such as `org.flywaydb:flyway-database-postgresql`. Liquibase integration uses `spring-boot-starter-liquibase`.
 
-Do not combine basic `schema.sql` / `data.sql` initialization with Flyway or Liquibase as competing schema owners. See [JPA ID Generation and Hibernate Schema Management](../java/persistence/jpa-id-generation-and-hibernate-schema-management.md) for the distinction between ID generation and schema creation.
+Do not combine basic `schema.sql` / `data.sql` initialization with Flyway or Liquibase as competing schema owners. See [JPA ID Generation and Hibernate Schema Management](../../persistence/jpa-id-generation-and-hibernate-schema-management.md) for the distinction between ID generation and schema creation.
 
 ## Operational Best Practices
 
@@ -356,7 +358,7 @@ Do not combine basic `schema.sql` / `data.sql` initialization with Flyway or Liq
 
 For example, four application replicas with a maximum of ten connections each can demand forty connections from the orders server. A separate reporting server needs its own calculation; if both pools share a server, add their budgets together.
 
-See [Database Connection Exhaustion in Tests](testing/database-connection-exhaustion.md) for how cached contexts and multiple pools multiply test connections.
+See [Database Connection Exhaustion in Tests](../testing/database-connection-exhaustion.md) for how cached contexts and multiple pools multiply test connections.
 
 ## What to Test Before Shipping
 
@@ -368,9 +370,9 @@ See [Database Connection Exhaustion in Tests](testing/database-connection-exhaus
 6. Exercise an unavailable reporting database, pool exhaustion, and timeouts; verify expected startup, readiness, and request behavior.
 7. Prefer integration tests against the actual database engines, commonly through Testcontainers, instead of assuming H2 reproduces production SQL behavior.
 
-These are checks to implement in the consuming application, not claims that the snippets have been integration-tested here. For container lifecycle guidance, see [Shared PostgreSQL Testcontainers](testing/shared-postgres-testcontainers.md).
+These are checks to implement in the consuming application, not claims that the snippets have been integration-tested here. For container lifecycle guidance, see [Shared PostgreSQL Testcontainers](../testing/shared-postgres-testcontainers.md).
 
-## Bottom Line
+## Configuring Multiple Data Sources
 
 Start with **one auto-configured main datasource and one explicitly qualified additional datasource**. Add one client and local transaction manager per JDBC path, or one persistence unit, repository group, and JPA transaction manager per independent JPA database. Then explicitly own migrations, connection budgets, and cross-database failure handling.
 

@@ -1,4 +1,6 @@
 ---
+description: "Start here for the industry standard, delegation model, authorization code flow, PKCE, and the distinction from OpenID Connect."
+sidebar: {label: Overview}
 level: foundations
 ---
 

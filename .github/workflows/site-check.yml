@@ -5,6 +5,7 @@ on:
     paths:
       - '**/*.md'
       - 'README.md'
+      - 'catalog.json'
       - 'site/**'
       - '.github/workflows/site-check.yml'
   push:
@@ -12,12 +13,16 @@ on:
     paths:
       - '**/*.md'
       - 'README.md'
+      - 'catalog.json'
       - 'site/**'
       - '.github/workflows/site-check.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  SITE_BASE_PATH: /explainers
 
 jobs:
   build:
@@ -36,7 +41,13 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Test content tooling
+        run: npm test
       - name: Check article links
         run: npm run check:content
       - name: Build website
         run: npm run build
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: Test website navigation
+        run: npm run test:e2e

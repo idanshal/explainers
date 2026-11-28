@@ -1,3 +1,8 @@
+---
+description: "Database models, product choices, and learning paths."
+sidebar: {label: Overview}
+---
+
 # Databases
 
 A database stores organized data and provides ways to query and change it. A database management system also controls access, concurrency, integrity, and recovery. Choosing one means matching its data model and guarantees to the application's operations, not simply choosing a popular product.

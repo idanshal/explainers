@@ -1,3 +1,8 @@
+---
+description: "Relational fundamentals, an SQL lab, and Java/Spring Boot integration."
+sidebar: {label: Overview}
+---
+
 # PostgreSQL
 
 PostgreSQL is an open-source relational database management system. It stores rows in tables, uses SQL for querying and changes, and provides constraints and transactions to help preserve data integrity under concurrent use.
@@ -16,7 +21,7 @@ follow this learning path:
 - [Foreign Keys and Indexes](../concepts/foreign-keys-and-indexes.md): Relational integrity and PostgreSQL indexing behavior.
 - [Relational Table Patterns](../concepts/relational-table-patterns.md): Common relational modeling patterns.
 - [Flyway](../migrations/flyway.md): Track and apply database migrations.
-- [Database Connection Exhaustion in Tests](../../spring-boot/testing/database-connection-exhaustion.md): Connection pools and a worked PostgreSQL example.
-- [Shared PostgreSQL Testcontainers](../../spring-boot/testing/shared-postgres-testcontainers.md): PostgreSQL containers in Spring Boot tests.
+- [Database Connection Exhaustion in Tests](../../java/spring-boot/testing/database-connection-exhaustion.md): Connection pools and a worked PostgreSQL example.
+- [Shared PostgreSQL Testcontainers](../../java/spring-boot/testing/shared-postgres-testcontainers.md): PostgreSQL containers in Spring Boot tests.
 
 For a comparison with other data models, see [Databases](../index.md).

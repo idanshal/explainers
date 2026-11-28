@@ -1,4 +1,5 @@
 ---
+description: "Project principles, feature specifications, plans, tasks, and convergence, with a CSV export example."
 level: intermediate
 technologies:
   - GitHub

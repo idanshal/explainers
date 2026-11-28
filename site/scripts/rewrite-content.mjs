@@ -1,10 +1,11 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { articleRoute } from './routes.mjs';
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const contentDir = path.resolve(siteDir, '../content');
 
-export default function rewriteContent() {
+export default function rewriteContent({ base = '/' } = {}) {
 	return (tree, file) => {
 		const sourcePath = path.relative(contentDir, file.path).split(path.sep).join('/');
 		const currentDirectory = path.posix.dirname(sourcePath);
@@ -17,17 +18,11 @@ export default function rewriteContent() {
 				return false;
 			}
 
-			if (node.type === 'link' && node.url.endsWith('.md') && !/^(?:[a-z][a-z\d+.-]*:|\/|#)/i.test(node.url)) {
-				const [targetPath, ...fragment] = node.url.split('#');
+			const match = (node.type === 'link' || node.type === 'definition') && node.url.match(/^([^?#]+\.md)(\?[^#]*)?(#.*)?$/i);
+			if (match && !/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(match[1])) {
+				const [, targetPath, query = '', fragment = ''] = match;
 				const target = path.posix.normalize(path.posix.join(currentDirectory, targetPath));
-				const sourceRoute = sourcePath.endsWith('/index.md')
-					? path.posix.dirname(sourcePath)
-					: sourcePath.slice(0, -3);
-				const targetRoute = target.endsWith('/index.md')
-					? path.posix.dirname(target)
-					: target.slice(0, -3);
-				const relativeRoute = path.posix.relative(sourceRoute, targetRoute) || '.';
-				node.url = `${relativeRoute}/${fragment.length ? `#${fragment.join('#')}` : ''}`;
+				node.url = `${base.replace(/\/$/, '')}${articleRoute(target)}${query}${fragment}`;
 			}
 
 			if (Array.isArray(node.children)) {
