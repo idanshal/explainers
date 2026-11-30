@@ -9,7 +9,7 @@ PostgreSQL is an open-source relational database management system. It stores ro
 
 Applications connect through a driver and authenticate as a database role. Tables, indexes, schema migrations, and connection pools remain relevant whether the application uses SQL directly or an object-relational mapper such as Hibernate. A local instance is useful for learning; a deployed database also needs security, backups, monitoring, and an upgrade plan.
 
-New to databases? Begin with [Choosing a Database](../concepts/database-types.md), then
+New to databases? Begin with [Database Types](../concepts/database-types.md), then
 follow this learning path:
 
 1. [PostgreSQL Fundamentals](fundamentals.md): Tables, keys, SQL, connections, and transactions.

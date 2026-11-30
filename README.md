@@ -44,7 +44,7 @@ Articles are not copied into the site. See [site/README.md](site/README.md) for 
 - [Databases](content/databases/index.md): Database models, product choices, and learning paths.
 - **Concepts**
 
-  - [Choosing a Database: From Tables to Graphs](content/databases/concepts/database-types.md): Compare database models, use cases, and tradeoffs.
+  - [Database Types](content/databases/concepts/database-types.md): Compare common database types, examples, and tradeoffs.
   - [Graph Database Fundamentals](content/databases/concepts/graph-database-fundamentals.md): Nodes, relationships, graph modeling, Neo4j, and alternatives.
   - [Relational Table Patterns](content/databases/concepts/relational-table-patterns.md): Common table roles and how they model relational data.
   - [Foreign Keys and Indexes](content/databases/concepts/foreign-keys-and-indexes.md): Relationships, integrity constraints, and indexing.

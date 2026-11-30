@@ -7,11 +7,57 @@ technologies:
 
 # Neo4j
 
-Neo4j is a graph database that stores entities as nodes, their connections as directed relationships, and attributes as properties. Its Cypher query language matches and traverses graph patterns, such as people following other people or services depending on other services.
+Neo4j is a graph database: it stores things and the connections between them so you can ask questions about both. For example, given people and who follows whom, you can ask not just "Who does Alice follow?" but "Who do the people Alice follows also follow?"
 
-Choose a graph model when relationship traversal is central to the workload, not merely because records have relationships. Stable identifiers, constraints, query design, access control, and backups still matter. Applications commonly connect through the Bolt protocol using an official driver or a framework integration.
+Its data model is a **property graph**. Things are **nodes**, connections are **relationships**, and both can have **properties** such as names or dates. Neo4j's query language, **Cypher**, lets you describe a pattern of nodes and relationships to find in the graph.
 
-New to databases? Begin with [Choosing a Database](../concepts/database-types.md), then
+## From a Question to a Graph
+
+Imagine this small social network:
+
+```text
+(Alice) --FOLLOWS--> (Bob) --FOLLOWS--> (Carol)
+  |
+  +--FOLLOWS--> (Dana)
+```
+
+Each person is a node with a `Person` label and properties such as `id` and `name`. Each arrow is a `FOLLOWS` relationship; a relationship can also have a property such as `since`. The arrow records a direction: Alice follows Bob, but that does not imply Bob follows Alice. A query can follow a relationship in either direction or disregard its direction when appropriate.
+
+A **path** is a sequence of nodes connected by relationships. Following a relationship is one **hop**: Carol is two hops from Alice through Bob, while Dana is one hop away. Following relationships to find connected nodes is called **traversal**.
+
+## Reading a Cypher Query
+
+The following query asks: "Who is reachable from Alice by following exactly two outgoing `FOLLOWS` relationships, and through whom?" It assumes the graph above has already been created. The syntax is also used in the lab below, which targets Neo4j Community `2026.10.2`.
+
+```cypher
+MATCH (:Person {id: 'alice'})-[:FOLLOWS]->(middle:Person)-[:FOLLOWS]->(candidate:Person)
+RETURN middle.name AS via, candidate.name AS candidate
+ORDER BY candidate;
+```
+
+Read the `MATCH` pattern from left to right:
+
+1. `(:Person {id: 'alice'})` matches a `Person` node whose `id` is `alice`.
+2. `-[:FOLLOWS]->(middle:Person)` follows an outgoing `FOLLOWS` relationship to another person, called `middle` in this query.
+3. `-[:FOLLOWS]->(candidate:Person)` follows a second outgoing relationship to `candidate`.
+
+`RETURN` selects the names to display, `AS` names the result columns, and `ORDER BY` sorts the results. For the graph above the result is **Bob / Carol**. Dana is not included because the diagram shows no outgoing follow from her. This query finds matching two-hop paths; it is not a complete recommendation algorithm and does not automatically exclude people Alice already follows.
+
+## When a Graph Model Helps
+
+A relational database can represent the same network with a `person` table and a `follows` table containing the IDs of both people. SQL joins connect those rows; Cypher expresses the connections as a graph pattern. Neither model is inherently better or always faster.
+
+Neo4j is worth considering when questions about connections and paths are central to the application, such as dependency analysis, fraud investigation, or traversing social connections. A relational database may be a simpler fit when the workload mostly reads and updates individual records or performs tabular reporting. Compare the queries, operational needs, and costs using representative data.
+
+Graphs still need design and performance work. Use stable application IDs and suitable constraints to protect identity; indexes can help Neo4j find starting nodes. Traversals can become expensive when there are many branches or long paths, so bound searches when appropriate and inspect query plans. Labels and relationship types describe the model but do not by themselves enforce every business rule.
+
+## Using Neo4j
+
+You can run Neo4j locally or use Neo4j Aura, its managed cloud service. Applications commonly connect over the Bolt protocol using an official driver or a framework integration. Production use still requires access control, backups, monitoring, and an upgrade plan. Features and licensing vary by edition and service plan.
+
+## Continue Learning
+
+New to databases? Begin with [Database Types](../concepts/database-types.md), then
 read these in order:
 
 1. [Graph Database Fundamentals](../concepts/graph-database-fundamentals.md): Learn nodes, relationships, modeling, Neo4j, and alternatives.
@@ -19,3 +65,9 @@ read these in order:
 3. [Neo4j with Java and Spring Boot](neo4j-java-spring-boot.md): Connect an application using the driver and Spring Data Neo4j.
 
 For a comparison with other data models, see [Databases](../index.md).
+
+## References
+
+- [Neo4j: Graph Database Concepts](https://neo4j.com/docs/getting-started/appendix/graphdb-concepts/)
+- [Neo4j Cypher Manual: MATCH](https://neo4j.com/docs/cypher-manual/current/clauses/match/)
+- [Neo4j Cypher Manual: The Impact of Indexes on Query Performance](https://neo4j.com/docs/cypher-manual/current/indexes/search-performance-indexes/using-indexes/)

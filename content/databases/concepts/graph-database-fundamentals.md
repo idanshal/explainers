@@ -43,7 +43,9 @@ Neo4j uses a **property graph** model:
 
 A relationship always has a stored direction, but a query may ignore it. Node
 labels and relationship types help describe meaning; the database does not
-automatically enforce every business rule implied by their names. Neo4j
+automatically enforce every business rule implied by their names. Multiple
+relationships of the same type can connect the same nodes; whether that is
+valid depends on the application's model. Neo4j
 properties support scalar values and lists of supported property values, not
 arbitrary nested maps stored as a single property.
 
@@ -107,6 +109,9 @@ such as Apache Jena and Neptune's RDF mode use subject-predicate-object triples
 and SPARQL, a different model and query language from Neo4j's property graph and
 Cypher. Compare managed offerings, query languages, data needs, operational
 costs, licensing, and actual workloads rather than assuming drop-in compatibility.
+
+To create and query the social graph yourself, continue with the
+[Neo4j and Cypher Lab](../neo4j/neo4j-cypher-lab.md).
 
 ## References
 

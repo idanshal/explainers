@@ -15,11 +15,11 @@ Document, key-value, and other database models serve different access patterns. 
 
 PostgreSQL is a relational database; Neo4j is a graph database. Neither model eliminates the need to design identifiers, enforce business rules, handle failures, or plan migrations. Learn the underlying model before treating a framework's persistence API as the database itself.
 
-For a broader comparison, read [Choosing a Database](concepts/database-types.md). The related material below provides deeper concepts and hands-on product examples.
+For a broader comparison, read [Database Types](concepts/database-types.md). The related material below provides deeper concepts and hands-on product examples.
 
 ## General Concepts
 
-- [Choosing a Database: From Tables to Graphs](concepts/database-types.md): Database models and tradeoffs.
+- [Database Types](concepts/database-types.md): Database types, examples, and tradeoffs.
 - [Graph Database Fundamentals](concepts/graph-database-fundamentals.md): Nodes, relationships, graph modeling, and alternatives.
 - [Relational Table Patterns](concepts/relational-table-patterns.md): Common table roles and how they model relational data.
 - [Foreign Keys and Indexes](concepts/foreign-keys-and-indexes.md): Relational integrity and indexing, with PostgreSQL examples.

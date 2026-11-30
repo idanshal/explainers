@@ -139,7 +139,9 @@ ORDER BY following DESC, person;
 
 Expected: Alice / 2, Bob / 1. This `MATCH` excludes people with no outgoing
 follows. `OPTIONAL MATCH` can keep them, with missing matches represented by
-`null`; `count(other)` ignores nulls.
+`null`; `count(other)` ignores nulls. It counts matching rows, so multiple
+`FOLLOWS` relationships to the same person are counted separately. Use
+`count(DISTINCT other)` to count distinct person nodes instead.
 
 ```cypher
 MATCH (person:Person {id: 'dana'})
@@ -193,6 +195,8 @@ a query to inspect its plan without executing it; `PROFILE` executes the query,
 including writes, and reports actual work. Indexes help locate starting nodes,
 but relationship expansion and large result sets still have a cost.
 
+The following Docker commands apply to the local container, not Aura:
+
 ```bash
 docker stop neo4j-lab
 docker start neo4j-lab
@@ -211,6 +215,10 @@ If ports are already in use, choose different host ports in `docker run` and
 use them in Browser and your application. If a name is taken, choose a new
 container name. If authentication fails with a reused volume, use its existing
 credentials; changing the environment variable does not replace them.
+
+For the [Java and Spring Boot guide](neo4j-java-spring-boot.md), stop this
+container before starting its separate database on the same host ports, or
+reuse the lab database as described in that guide.
 
 ## References
 
