@@ -47,7 +47,7 @@
     },
     {
       "name": "Databases",
-      "description": "Data models, PostgreSQL, Neo4j, and migrations.",
+      "description": "Data models, SQLite, PostgreSQL, Neo4j, and migrations.",
       "items": [
         "databases/index.md",
         {
@@ -57,6 +57,12 @@
             "databases/concepts/graph-database-fundamentals.md",
             "databases/concepts/relational-table-patterns.md",
             "databases/concepts/foreign-keys-and-indexes.md"
+          ]
+        },
+        {
+          "name": "SQLite",
+          "items": [
+            "databases/sqlite/fundamentals.md"
           ]
         },
         {
@@ -133,6 +139,12 @@
         }
       ],
       "id": "java"
+    },
+    {
+      "name": "Go",
+      "description": "Go language and concurrency.",
+      "items": ["go/goroutines.md"],
+      "id": "go"
     },
     {
       "name": "Build Tools",

@@ -48,6 +48,9 @@ Articles are not copied into the site. See [site/README.md](site/README.md) for 
   - [Graph Database Fundamentals](content/databases/concepts/graph-database-fundamentals.md): Nodes, relationships, graph modeling, Neo4j, and alternatives.
   - [Relational Table Patterns](content/databases/concepts/relational-table-patterns.md): Common table roles and how they model relational data.
   - [Foreign Keys and Indexes](content/databases/concepts/foreign-keys-and-indexes.md): Relationships, integrity constraints, and indexing.
+- **SQLite**
+
+  - [SQLite Fundamentals](content/databases/sqlite/fundamentals.md): SQLite's embedded architecture, SQL, concurrency, and operations.
 - **PostgreSQL**
 
   - [PostgreSQL](content/databases/postgresql/index.md): Relational fundamentals, an SQL lab, and Java/Spring Boot integration.
@@ -88,6 +91,10 @@ Articles are not copied into the site. See [site/README.md](site/README.md) for 
 
     - [Database Connection Exhaustion in Tests](content/java/spring-boot/testing/database-connection-exhaustion.md): How contexts and connection pools affect database limits, with diagnosis steps and a worked PostgreSQL example.
     - [Shared PostgreSQL Testcontainers](content/java/spring-boot/testing/shared-postgres-testcontainers.md): Container lifecycles, reusable declarations, and sharing PostgreSQL across tests.
+
+### Go
+
+- [Goroutines and Concurrency in Go](content/go/goroutines.md): Understand Go concurrency, synchronization, cancellation, and practical worker pools.
 
 ### Build Tools
 

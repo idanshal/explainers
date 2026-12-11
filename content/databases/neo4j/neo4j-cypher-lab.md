@@ -143,6 +143,36 @@ follows. `OPTIONAL MATCH` can keep them, with missing matches represented by
 `FOLLOWS` relationships to the same person are counted separately. Use
 `count(DISTINCT other)` to count distinct person nodes instead.
 
+To include people with no outgoing follows, start with every person and make
+the relationship pattern optional:
+
+```cypher
+MATCH (person:Person)
+OPTIONAL MATCH (person)-[:FOLLOWS]->(other:Person)
+RETURN person.name AS person, count(other) AS following
+ORDER BY person;
+```
+
+Expected: Alice / 2, Bob / 1, Carol / 0, Dana / 0. `OPTIONAL MATCH` preserves
+the input person when the second pattern has no match, binding `other` to
+`null`. This is analogous to an outer join. A `WHERE` attached to an optional
+match is part of that pattern; moving a filter to a later query stage can
+instead discard rows with no match.
+
+Cypher clauses pass rows to subsequent clauses. Use `WITH` to project or
+aggregate intermediate rows, name expressions, or control which variables
+remain in scope. For example:
+
+```cypher
+MATCH (person:Person)-[:FOLLOWS]->(other:Person)
+WITH person, count(other) AS following
+WHERE following >= 2
+RETURN person.name AS person, following;
+```
+
+Expected: Alice / 2. The `WITH` groups by `person`, then `WHERE` filters
+those grouped rows. `other` is no longer in scope after this `WITH`.
+
 ```cypher
 MATCH (person:Person {id: 'dana'})
 SET person.city = 'London'
@@ -226,3 +256,5 @@ reuse the lab database as described in that guide.
 - [Cypher Cheat Sheet](https://neo4j.com/docs/cypher-cheat-sheet/current/)
 - [Cypher Manual](https://neo4j.com/docs/cypher-manual/current/)
 - [Cypher Query Tuning](https://neo4j.com/docs/cypher-manual/current/planning-and-tuning/)
+- [OPTIONAL MATCH](https://neo4j.com/docs/cypher-manual/current/clauses/optional-match/)
+- [WITH](https://neo4j.com/docs/cypher-manual/current/clauses/with/)

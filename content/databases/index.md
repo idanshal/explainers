@@ -27,6 +27,7 @@ For a broader comparison, read [Database Types](concepts/database-types.md). The
 
 ## Database Products
 
+- [SQLite](sqlite/fundamentals.md): An embedded relational database and its operational tradeoffs.
 - [Neo4j](neo4j/index.md): A graph database, from Cypher to Java and Spring Boot.
 - [PostgreSQL](postgresql/index.md): Relational fundamentals, a hands-on SQL lab, and Java/Spring Boot integration.
 

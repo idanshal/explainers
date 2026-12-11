@@ -27,6 +27,22 @@ Alice follows Bob and Dana. Bob follows Carol. Carol is reachable from Alice in
 two hops via Bob, but Alice does not necessarily follow Carol directly.
 Direction matters: Alice following Bob does not imply Bob follows Alice.
 
+Graphs need not be trees. A person can have many incoming and outgoing
+relationships; two paths can converge on the same person; and a **cycle** can
+lead back to its starting point, as when Alice follows Bob and Bob follows
+Alice. A disconnected node is still a node. A **neighbor** is a node connected
+by a relationship, and a node's degree counts its incident relationships
+(sometimes separately as incoming and outgoing). These shapes matter when
+deciding whether to return people, relationships, or entire routes.
+
+Graph storage and graph algorithms are related but different. A database query
+can match a local pattern or find paths; algorithms such as centrality,
+community detection, and shortest path answer different analytical questions
+about a graph. “Most connected,” “most influential,” and “closest” are not
+interchangeable definitions. Algorithm support, weights, and path semantics
+depend on the product and operation; a graph database does not automatically
+compute insights simply because the data is connected.
+
 ## Property Graph Vocabulary
 
 Neo4j uses a **property graph** model:
@@ -75,6 +91,21 @@ Use constraints for identity, look at query plans, and test with realistic data.
 See [Foreign Keys and Indexes](foreign-keys-and-indexes.md) for relational
 integrity and indexing.
 
+For a concrete comparison, suppose the `follows` table contains `(alice, bob)`,
+`(bob, carol)`, and `(alice, dana)`. To find two-hop follows in SQL, join
+`follows` to itself where the first row's `followed_id` equals the second's
+`follower_id`, and filter the first row's `follower_id` to Alice. In the graph,
+start at Alice and match two outgoing `FOLLOWS` edges. Both produce Carol via
+Bob. The graph representation makes the path explicit; it does not eliminate
+the work of finding and combining matching connections.
+
+The unit of a path query is often a **path**, not a distinct destination. If
+Alice also follows Dana and Dana follows Carol, there are two two-hop paths to
+Carol. Returning each path answers “how can Alice reach Carol?”; deduplicating
+destinations answers “whom can Alice reach?” Decide which question you mean
+before counting or aggregating results. A reachable person is not necessarily
+directly connected, and a two-hop path is not necessarily the shortest path.
+
 ## Modeling Questions First
 
 1. Write questions such as "Who can Alice reach in two follows?" and "When did
@@ -91,6 +122,33 @@ For example, model a purchase as a relationship if only its date matters; use
 an `Order` node if the purchase has line items, payment, and its own lifecycle.
 Model time explicitly when history matters: a single current `WORKS_FOR` edge
 does not automatically preserve past employers.
+
+Also decide the meaning and cardinality of each relationship. Can a person
+follow another only once, or can separate edges represent separate follow
+periods? Can a person follow themselves? What happens when a person is deleted?
+Labels and arrows document intent, but application logic and supported
+constraints must enforce the invariants. A uniqueness constraint on a person ID
+does not by itself ensure that every person has an ID or that a pair has only
+one relationship.
+
+## Choosing a Graph
+
+Graphs are especially useful when relationships are first-class data and the
+questions follow different types of connections over multiple hops: tracing a
+dependency chain, investigating linked accounts, or finding shared suppliers.
+They are less compelling when relationships are incidental and the dominant
+workload is simple record lookup, bulk aggregation, or tabular reporting. A
+graph database can still perform some of those tasks, just as SQL can express
+recursive paths; evaluate the whole workload, tooling, operational expertise,
+and consistency needs rather than selecting by data shape alone.
+
+For a fair evaluation, load representative degrees (connections per node),
+including highly connected nodes, and measure both typical and worst-case
+queries. As an illustration, expanding ten neighbors at each hop can produce
+up to 10,000 candidate paths after four hops, before filtering or overlap.
+An index on the starting ID helps locate the start; it cannot remove the cost
+of exploring or returning a large neighborhood. Direction, relationship types,
+filters, bounds, and the desired result cardinality all affect the work.
 
 ## What Is Neo4j?
 
